@@ -3,6 +3,7 @@
 *.c text
 *.h text
 *.inc text
+**/generated/*.inc linguist-generated
 *.py text
 *.toml text
 *.lock text
