@@ -125,8 +125,22 @@ uv run --locked python -m scripts.release --verify "dist/InkPanel-v$version-USB.
 
 [Test the ZIP in the web installer](../site/README.md#build-and-test) before publishing.
 
-## Release
+## GitHub Actions
 
-The Python package and release firmware share the same `X.Y.Z` version. To bump it, run `uv version --bump patch` or `uv version --bump minor`. Commit `pyproject.toml` and `uv.lock` together.
+### CI
 
-On `main`, open **Actions > CI > Run workflow**. Leave **Publish** off for a dry run with downloadable USB and Pages artifacts. Turn it on to rebuild, run the same checks, create the GitHub Release and deploy the site.
+[CI](../.github/workflows/ci.yml) runs the full build and tests on every pull request and on branch pushes. Pushes that change only `site/` skip CI. On `main`, [Pages](#pages) handles those changes.
+
+### Release
+
+Open **Actions > Release > Run workflow** on `main` and choose `patch`, `minor` or `major`.
+
+[Release](../.github/workflows/release.yml) uses `uv` to bump the shared Python and firmware version, then runs the full [CI](#ci) checks. Once they pass, it pushes the version commit (`pyproject.toml` and `uv.lock`) and the `vX.Y.Z` tag together and publishes the tested USB ZIP on GitHub Releases.
+
+GitHub Actions needs permission to push to `main`. After a release, run `git pull --ff-only` on local `main`.
+
+### Pages
+
+[Pages](../.github/workflows/pages.yml) runs after a successful [Release](#release) and when a push to `main` changes `site/`, `shared/` or the Pages workflow itself. It builds and tests the site with the USB package from the latest GitHub Release, then deploys it to GitHub Pages.
+
+To redeploy without releasing firmware, open **Actions > Pages > Run workflow** on `main`.

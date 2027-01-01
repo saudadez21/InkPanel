@@ -3,12 +3,17 @@ name: CI
 on:
   pull_request:
   push:
-  workflow_dispatch:
+    branches: ['**']
+    paths-ignore:
+      - 'site/**'
+  workflow_call:
     inputs:
-      publish:
-        description: Publish from main to GitHub Releases and Pages (leave off for a dry run)
-        type: boolean
-        default: false
+      bump:
+        type: string
+        required: true
+    outputs:
+      tag:
+        value: ${{ jobs.verify.outputs.tag }}
 
 permissions:
   contents: read
@@ -19,12 +24,6 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
-      - name: Check publish branch
-        if: inputs.publish && github.ref != 'refs/heads/main'
-        run: |
-          echo "::error::Publish from main."
-          exit 1
-
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -34,9 +33,16 @@ jobs:
           node-version: 24
 
       - name: Prepare release build
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.bump
         id: version
+        env:
+          BUMP: ${{ inputs.bump }}
         run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Run Release from main."
+            exit 1
+          fi
+          uv version --bump "$BUMP" --no-sync
           version=$(uv version --short)
           pattern='^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$'
           if [[ ! "$version" =~ $pattern || ${#version} -gt 31 ]]; then
@@ -84,44 +90,11 @@ jobs:
           (cd dist/firmware && sha256sum -c SHA256SUMS.txt)
 
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.bump
         with:
-          name: usb
-          path: dist/InkPanel-v*-USB.zip
+          name: release
+          path: |
+            pyproject.toml
+            uv.lock
+            dist/InkPanel-v*-USB.zip
           if-no-files-found: error
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'workflow_dispatch'
-        with:
-          path: site/dist
-
-  release:
-    needs: verify
-    if: inputs.publish && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: usb
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.verify.outputs.tag }}
-        run: |
-          gh release create "$TAG" "InkPanel-$TAG-USB.zip" \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes
-
-  pages:
-    needs: release
-    runs-on: ubuntu-latest
-    concurrency: github-pages
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v5
-        id: deploy
