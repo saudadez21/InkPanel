@@ -97,20 +97,17 @@ el("copy").onclick = async () => {
   if (!value) return;
   try {
     await navigator.clipboard.writeText(value);
-    if (code.value === value) el("copy").textContent = "Copied";
+    if (code.value !== value) return;
+    document.body.classList.remove("show-code");
+    el("copy").textContent = "Copied";
+    el("copy-status").textContent = "";
   } catch {
     if (code.value !== value) return;
-    // Over http the browser has no clipboard for a page, only the older command.
     document.body.classList.add("show-code");
     code.focus();
     code.select();
-    if (!document.execCommand("copy")) {
-      el("copy-status").textContent = "Copy the selected code.";
-      return;
-    }
-    document.body.classList.remove("show-code");
-    el("copy").textContent = "Copied";
-    el("copy").focus();
+    el("copy").textContent = "Copy code";
+    el("copy-status").textContent = "Copy the selected code.";
   }
 };
 updateCode();

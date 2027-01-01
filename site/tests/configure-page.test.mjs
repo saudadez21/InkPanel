@@ -498,6 +498,11 @@ test("a city search ends in a code to copy", async () => {
   assert.equal(await page.inputValue("#code"), "INKLOC1|34.57|138.12|Asia/Tokyo|Fogbay");
   assert.equal(await page.getAttribute("#marker", "visibility"), "visible");
   assert.equal(await page.isEnabled("#copy"), true);
+  await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: undefined }); });
+  await page.click("#copy");
+  await page.getByText("Copy the selected code.").waitFor();
+  assert.equal(await page.locator("#code:focus").evaluate(code =>
+    code.selectionStart === 0 && code.selectionEnd === code.value.length), true);
   assert.equal(await sideways(page), false);
   // Waiting for a position can be cancelled.
   await page.evaluate(() => Object.defineProperty(navigator, "geolocation", { value: { getCurrentPosition() {} } }));

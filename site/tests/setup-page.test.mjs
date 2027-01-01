@@ -240,22 +240,30 @@ test("the calendar can use any time zone of the phone, and keeps one the phone d
   device.close();
 });
 
-test("a city can also be copied when the page was opened from the device", async () => {
+test("the device link reveals the code if copying is denied and lets the user retry", async () => {
   const { page, problems } = await open("location.html#to=http://inkpanel.local");
   await answerSearch(page.context());
   await page.fill("#query", "Fogbay");
   await page.click("#find");
   await page.locator("#places button").click();
-  // Over http on a home network there is no clipboard for pages.
-  const copied = await page.evaluate(() => {
-    Object.defineProperty(navigator, "clipboard", { value: undefined });
-    return new Promise(done => {
-      document.addEventListener("copy", () => done(getSelection().toString() || document.activeElement.value));
-      document.querySelector("#copy").click();
-    });
+  const expected = "INKLOC1|34.57|138.12|Asia/Tokyo|Fogbay";
+  assert.ok(await page.locator("#code").isHidden());
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => { throw new DOMException("Denied", "NotAllowedError"); };
   });
-  assert.equal(copied, "INKLOC1|34.57|138.12|Asia/Tokyo|Fogbay");
+  await page.click("#copy");
+  await page.getByText("Copy the selected code.").waitFor();
+  assert.equal(await page.locator("#code:focus").evaluate(code =>
+    code.value.slice(code.selectionStart, code.selectionEnd)), expected);
+  assert.equal(await page.textContent("#copy"), "Copy code");
+
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async value => { window.copied = value; };
+  });
+  await page.click("#copy");
   await page.getByRole("button", { name: "Copied" }).waitFor();
+  assert.equal(await page.evaluate(() => window.copied), expected);
+  assert.equal(await page.textContent("#copy-status"), "");
   assert.ok(await page.locator("#code").isHidden());
   assert.deepEqual(problems, []);
   await page.close();
