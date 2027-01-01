@@ -1,0 +1,114 @@
+.symbols { position: absolute }
+
+/* The model stands on the page itself, as the device does on Home. */
+#content {
+  --picture: 80vh; --gap: clamp(24px, 3.5vw, 64px); --text: clamp(330px, 31vw, 470px);
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--text); gap: var(--gap);
+  min-height: 100svh; padding: 0 var(--side) 0 var(--shift);
+  background: radial-gradient(ellipse min(46vw, 96vh) 62vh at var(--middle) 48vh, var(--glow), transparent);
+}
+/* The model keeps clear of the header and the buttons: viewer.ts reads --above and --below, in px. */
+.stage { position: sticky; top: 0; height: 100svh; --pad: clamp(16px, 2vw, 30px); --start: max(20px, var(--gutter) - var(--shift)); --above: 112px; --below: 78px }
+/* The picture reaches a little under the text and fades out there. */
+#model { display: block; width: calc(100% + var(--gap)); height: 100%; -webkit-mask: linear-gradient(90deg, #000 86%, transparent); mask: linear-gradient(90deg, #000 86%, transparent); touch-action: none; cursor: grab; outline-offset: -6px }
+#model:active { cursor: grabbing }
+#notice { position: absolute; top: 50%; inset-inline: 10%; text-align: center; color: var(--muted); translate: 0 -50% }
+.stage[data-state=error] #model { display: none }
+
+.dock { position: absolute; display: flex; align-items: center; min-height: 44px; border-radius: 22px; background: var(--bar); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 14px; font-weight: 500 }
+.stage:not([data-state=ready]) .dock { display: none }
+.views { top: 86px; left: var(--start); margin-left: -20px; padding: 0 4px }
+.zoom { bottom: var(--pad); right: 0; padding: 0 4px }
+.hint, #explode { bottom: var(--pad); left: var(--start); margin-left: -20px; padding: 0 18px; gap: 10px }
+.hint { color: var(--muted); pointer-events: none }
+#explode { width: min(290px, 100% - 170px) }
+#explode input { flex: 1; min-width: 0; height: 42px; margin: 0; cursor: ew-resize; touch-action: pan-y }
+.views button, .zoom button { display: grid; place-items: center; min-width: 40px; min-height: 36px; padding: 0 13px; border-radius: 18px }
+.zoom button, #reset { padding: 0 }
+.dock [aria-pressed=true], .dock button:hover { background: var(--ink); color: var(--paper) }
+.dock button:focus-visible { outline-offset: 1px }
+.touch { display: none }
+
+.instructions { display: flex; flex-direction: column; justify-content: center; min-height: 100svh; padding: 92px 0 28px }
+.step-meta { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 500; color: var(--muted) }
+#counter { margin-right: auto; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums }
+.step-meta button { display: flex; align-items: center; gap: 7px; min-height: 40px }
+.step-meta .icon { width: 16px; height: 16px }
+.step-meta button:hover { color: var(--accent) }
+#progress { display: flex; margin: 0 -2px clamp(16px, 3.4vh, 38px) }
+#progress button { flex: 1; height: 28px; padding: 0 2px; display: flex; align-items: center; border-radius: 3px }
+#progress button::after { content: ""; width: 100%; height: 3px; border-radius: 3px; background: var(--edge); opacity: .6 }
+#progress .done::after { background: var(--accent); opacity: .55 }
+#progress [aria-current]::after, #progress button:hover::after { background: var(--accent); opacity: 1; height: 5px }
+#title { font-size: clamp(40px, 4vw, 68px); line-height: 1.04 }
+#instruction { margin-top: 14px; font-size: clamp(17px, 1.25vw, 20px); line-height: 1.5; text-wrap: pretty }
+
+#parts, #wiring { margin-top: clamp(20px, 3.8vh, 40px) }
+.key { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; color: var(--muted); font-size: 14px }
+#parts .key { justify-content: space-between }
+.row { display: flex; align-items: center; gap: 14px; min-height: 52px; border-top: 1px solid var(--line); font-weight: 500 }
+.row:last-child { border-bottom: 1px solid var(--line) }
+.row svg { width: 32px; height: 28px; fill: none; stroke: var(--muted); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round }
+.qty { margin-left: auto; font-variant-numeric: tabular-nums }
+#signals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px }
+#signals button { padding: 8px 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 13px }
+#signals strong { display: block; color: var(--ink); font-size: 16px; font-weight: 600 }
+#signals [aria-pressed=true], #signals button:enabled:hover { border-color: var(--accent); color: var(--accent) }
+
+/* The buttons stay in reach where the text is longer than the window. */
+.actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin: clamp(10px, 5vh - 16px, 40px) -20px -12px; padding: 16px 20px 12px; background: linear-gradient(90deg, transparent, var(--paper) 20px calc(100% - 20px), transparent); -webkit-mask: linear-gradient(transparent, #000 16px); mask: linear-gradient(transparent, #000 16px) }
+.actions button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 clamp(9px, 10% - 20px, 24px); border-radius: 25px; font-weight: 600; white-space: nowrap }
+#previous { box-shadow: inset 0 0 0 1.5px var(--edge) }
+#previous:disabled { opacity: .45 }
+#next { min-width: 140px; margin-left: auto; background: var(--ink); color: var(--paper) }
+#next:hover, #previous:enabled:hover { background: var(--accent); color: var(--paper); box-shadow: none }
+
+dialog { width: min(430px, 92vw); max-height: 86svh; padding: 0 24px 18px; border: 0; border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px rgb(23 18 15 / .35) }
+dialog::backdrop { background: rgb(23 18 15 / .45) }
+dialog > div:first-child { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 16px 0 10px; background: var(--surface) }
+dialog h2 { font-size: 34px }
+#close { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border-radius: 50% }
+#list button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; text-align: left }
+#list span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums }
+#close:hover, #list button:hover { background: var(--line) }
+#list [aria-current] { color: var(--accent); font-weight: 650 }
+/* Without the script only the list of steps is useful. */
+@media (scripting: none) { #content { display: block; padding-top: 90px } .stage, .instructions { display: none } }
+.plain { grid-column: 1 / -1; padding: 0 var(--gutter) 60px calc(var(--gutter) + 24px) }
+.plain li { margin-bottom: 28px }
+.plain h2 { font-size: 28px }
+.plain :is(th, td) { padding: 4px 32px 4px 0; text-align: left }
+
+@media (pointer: coarse) { .touch { display: block } .mouse { display: none } }
+
+@media (max-width: 860px), (max-aspect-ratio: 11/10) {
+  #content { display: block; padding: 0; background: radial-gradient(ellipse 90vw 34svh at 50vw 30svh, var(--glow), transparent) }
+  .stage { position: relative; height: clamp(290px, 54svh, max(620px, 100vw)); scroll-margin-top: 0; --above: 100px; --below: 52px }
+  #model { width: 100%; -webkit-mask: none; mask: none }
+  .views { top: auto; bottom: 6px; left: var(--gutter); margin-left: -6px }
+  .zoom { bottom: 6px; right: calc(var(--gutter) - 6px) }
+  .hint { top: 64px; bottom: auto; margin-left: -6px; min-height: 34px; padding: 0 12px; font-size: 13px }
+  #explode { top: 64px; bottom: auto; margin-left: -6px; width: min(260px, 100% - 2 * var(--gutter)) }
+  .instructions { min-height: 0; max-width: calc(760px + 2 * var(--gutter)); margin-inline: auto; padding: 10px var(--gutter) 28px }
+  #progress { margin-bottom: 10px }
+  #title { font-size: clamp(36px, 8vw, 54px) }
+  #instruction { margin-top: 8px }
+  .row { min-height: 46px }
+  #parts, #wiring { margin-top: 18px }
+}
+@media (max-width: 400px) { .views button { padding: 0 10px } #reset { padding: 0 } }
+
+/* Wide but low, such as a phone on its side. */
+@media (min-width: 640px) and (max-height: 560px) {
+  #content { --gap: 20px; --text: clamp(280px, 40vw, 470px); display: grid; padding: 0 var(--side) 0 var(--shift) }
+  .stage { position: sticky; height: 100svh; --above: 104px; --below: 52px }
+  #model { width: calc(100% + var(--gap)); -webkit-mask: linear-gradient(90deg, #000 86%, transparent); mask: linear-gradient(90deg, #000 86%, transparent) }
+  .views { top: 64px; bottom: auto }
+  .hint { display: none }
+  #explode { top: auto; bottom: 10px; width: min(220px, 100% - 150px) }
+  .zoom { right: 0; bottom: 10px }
+  .instructions { justify-content: start; margin: 0; padding: 66px 0 20px }
+  #progress { margin-bottom: 4px }
+  #title { font-size: 32px }
+  #instruction { font-size: 16px }
+}

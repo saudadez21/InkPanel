@@ -1,0 +1,53 @@
+---
+import { link, menu, site } from "../site";
+import ThemeButton from "./ThemeButton.astro";
+
+interface Props {
+  /** Show the light and dark button. */
+  themes?: boolean;
+}
+
+const { themes } = Astro.props;
+const here = Astro.url.pathname.replace(/\.html$/, "");
+// The drawing is the same as in public/mark.svg, the icon of the browser tab.
+---
+
+<nav aria-label="Main">
+  <a class="brand" href={link()}>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M2 2h9v28H2zM14 2h8a8 8 0 1 1-8 8zM14 21h9v9h-9z"></path></svg><b>{site.name}</b>
+  </a>
+  <span>{menu.map(({ label, href }) => <a href={href} aria-current={href.replace(/\.html$/, "") === here ? "page" : undefined}>{label}</a>)}{themes && <ThemeButton />}</span>
+</nav>
+
+<style>
+  nav { position: fixed; z-index: 3; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--gutter); font-size: 16px; font-weight: 500; pointer-events: none }
+  nav a { pointer-events: auto; color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px }
+  nav > * { padding: 0 20px; margin: 0 -20px; border-radius: 22px; background: var(--bar); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: color .35s, background .35s, opacity .35s }
+  nav > span { display: flex; gap: clamp(14px, 2vw, 30px) }
+  nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px }
+  nav > span a:hover { text-decoration: underline; text-underline-offset: 4px }
+  /* Home hides the name at the top. It shows again when the keyboard reaches it. */
+  nav > a:focus-visible { opacity: 1 !important }
+  /* A page adds "lit" where the header lies over something dark. */
+  nav > a:global(.lit), nav > span:global(.lit) { color: var(--white); background: rgb(30 26 24 / .62) }
+  .brand { gap: 10px; font-size: 18px }
+  .brand b { font-weight: 650 }
+  .brand svg { width: 24px }
+
+  @media (max-aspect-ratio: 1/1) { nav { font-size: 15px; padding-block: 8px } }
+  @media (max-width: 380px) { .brand b { clip-path: inset(50%); position: absolute; width: 1px; overflow: hidden } }
+  /* Narrow phones have no room for the name beside the light and dark button. */
+  @media (max-width: 440px) { nav:has(#theme) .brand b { clip-path: inset(50%); position: absolute; width: 1px; overflow: hidden } }
+  @media (max-width: 400px) {
+    nav { font-size: 14px }
+    nav > * { padding: 0 13px; margin: 0 -11px }
+    nav > span { gap: 11px }
+    .brand { font-size: 16px; gap: 8px }
+    .brand svg { width: 21px }
+  }
+  @media (max-width: 350px) {
+    nav:has(#theme) { font-size: 13px }
+    nav:has(#theme) > * { padding: 0 10px; margin: 0 -14px }
+    nav:has(#theme) > span { gap: 8px }
+  }
+</style>

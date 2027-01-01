@@ -1,0 +1,143 @@
+/* The live picture lies on the blank screen of a photograph-like picture. It is multiplied with
+   it, so it takes on the paper and the light of the device. front.py prints the position. */
+.device { position: relative; isolation: isolate; flex: none; width: min(100%, (100svh - 150px) * 1.1336, 1400px); aspect-ratio: 2000 / 1765; margin-top: 40px }
+.device img {
+  display: block; width: 100%; height: 100%;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(#000 86%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(#000 86%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.device canvas { position: absolute; left: 25.0547%; top: 19.4667%; width: 49.8907%; height: 42.4%; mix-blend-mode: multiply }
+#panel-frame[tabindex="0"] { touch-action: none; cursor: grab }
+#panel-frame[tabindex="0"]:active { cursor: grabbing }
+#cfg-imageOriginal { mix-blend-mode: normal; pointer-events: none }
+.over { outline: 2px dashed var(--accent); outline-offset: -8px; border-radius: 16px }
+
+/* Under the device, whatever the panel needs. */
+.below { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 10px; width: 100%; min-height: 44px; margin-top: -30px; padding: 0 20px }
+#preview-note, #weather-credit { color: var(--muted); font-size: 14px; text-align: center }
+#preview-note:empty { display: none }
+#today { height: 36px; padding: 0 6px; border: 0; background: none; font-size: 14px; font-weight: 500 }
+#cfg-imageCompare { padding: 0 20px }
+#cfg-imageCompare:is([aria-pressed=true], :hover) { background: var(--ink); color: var(--paper) }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px }
+.status.linked { color: var(--accent) }
+.status.linked::before { background: var(--accent); box-shadow: none }
+#device-disconnect { min-height: 46px; padding: 0 20px; border-radius: 25px; box-shadow: inset 0 0 0 1.5px var(--edge); font-weight: 600 }
+#device-disconnect:enabled:hover { background: var(--accent); color: var(--paper); box-shadow: none }
+#device-disconnect:disabled { opacity: .45 }
+.heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; margin: 8px 0 clamp(16px, 3vh, 28px) }
+#phone-help { margin-bottom: 20px; color: var(--muted) }
+.notice { margin-bottom: 20px; color: var(--warning); font-weight: 500 }
+.notice.success { color: var(--accent) }
+
+#panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px }
+#panels button { display: grid; justify-items: center; gap: 6px; padding: 13px 4px 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--muted); font-size: 15px; font-weight: 500 }
+#panels .icon { width: 22px; height: 22px; stroke-width: 1.5 }
+#panels button:enabled:not([aria-pressed=true]):hover { border-color: var(--accent); color: var(--accent) }
+#panels [aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink) }
+
+#cfg-place-box > .row:first-child { margin: -8px 0 -6px }
+#cfg-query:not(:focus)::placeholder { color: var(--ink) }
+#cfg-place-options { margin-top: 2px }
+#cfg-place-options > summary { min-height: 42px; color: var(--muted); font-size: 14px }
+#cfg-place-options > :not(summary) { margin-bottom: 14px }
+
+.events > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 48px; border-top: 1px solid var(--line); text-align: left; font-weight: 500 }
+.events > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.events > button small { font-variant-numeric: tabular-nums }
+.events > button:is(:hover, [aria-expanded=true]) { color: var(--accent) }
+#cfg-eventEditor { padding: 4px 0 12px }
+#cfg-eventCount { color: var(--muted); font-weight: 400 }
+#cfg-eventRemove, #cfg-imageDelete { margin-left: auto }
+
+
+.pictures { display: grid; grid-template-columns: minmax(66px, 1fr) repeat(4, minmax(0, 1fr)); gap: 8px }
+#cfg-imageSlots { display: contents }
+.pictures button { min-height: 46px; padding: 6px 2px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; font-weight: 500 }
+.pictures button:enabled:hover { border-color: var(--accent) }
+.pictures [aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.pictures small { font-size: 12px; font-weight: 400 }
+#cfg-imageState:not(:empty) { margin-top: 8px }
+.picker { display: flex; align-items: center; min-height: 58px; border: 1px dashed var(--edge); border-radius: 14px }
+.picker > button { margin: 0 14px }
+.picker label { position: relative; flex: 1; display: flex; align-items: center; gap: 12px; padding: 7px }
+.picker span:first-child { flex: none; display: grid; place-items: center; height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-weight: 600 }
+#cfg-imageName { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-weight: 400 }
+.panel .picker input { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.picker:has(label:hover, input:focus-visible) { border-color: var(--accent) }
+.picker:has(input:disabled) { opacity: .5 }
+#cfg-imageLook > summary { min-height: 42px; color: var(--muted); font-size: 14px }
+#cfg-imageLook > div { margin-bottom: 4px }
+#cfg-imageRotate { display: flex; align-items: center; justify-content: center; gap: 8px; align-self: end }
+
+.rows { display: grid; gap: 8px; margin: 4px 0 8px }
+.rows > div { display: grid; grid-template-columns: minmax(0, 1fr) 40px 40px; align-items: center; gap: 4px }
+.rows.timed > div { grid-template-columns: minmax(106px, 40%) minmax(0, 1fr) 40px; gap: 8px }
+.panel .rows :is(input, select) { margin-top: 0 }
+.rows button { height: 44px; border-radius: 12px; color: var(--muted); font-size: 20px }
+.rows button:enabled:hover { background: var(--surface); color: var(--ink) }
+.rows button:disabled { opacity: .35 }
+#cfg-scheduleSummary.warning { color: var(--warning) }
+#cfg-quietHours small { margin-top: 8px }
+#cfg-result { color: var(--accent); font-weight: 500 }
+:is(#cfg-result, #cfg-lan-status).warning { color: var(--warning) }
+#cfg-measurements { font-variant-numeric: tabular-nums }
+#cfg-lan-address { display: grid; justify-items: center; gap: 6px; overflow-wrap: anywhere }
+#cfg-lan-qr { max-width: 100%; image-rendering: pixelated; border-radius: 8px }
+
+.files { justify-content: start; gap: 4px 22px }
+/* The settings end here. What follows is used less often. */
+.lines + .folds, .lines + #cfg-calendar[hidden] + .folds { margin-top: 12px }
+fieldset > .folds, .after { border-bottom: 0 }
+.after:has(+ .save #cfg-save:not([hidden])) { border-bottom: 1px solid var(--line) }
+#cfg-reset { margin-left: auto; color: var(--muted) }
+.save { font-size: 15px }
+.save p { padding: 8px 0; color: var(--muted) }
+.save p:empty { display: none }
+#cfg-message.warning { color: var(--warning) }
+.save div { display: flex; gap: 8px }
+.save button { min-height: 50px }
+#cfg-save { flex: 1 }
+#cfg-reload { padding: 0 22px; border-radius: 25px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--edge); font-weight: 600 }
+#cfg-reload:enabled:hover { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent) }
+#cfg-reload:disabled { opacity: .45 }
+.save:has(#cfg-save:not([hidden])) { margin: 0 -20px 14px; padding: 8px 20px 16px }
+/* Once there is something to save or to read, it stays in reach while the settings scroll. */
+.save:has(#cfg-save:enabled:not([hidden])), .save:has(#cfg-save:not([hidden])):has(#cfg-message:not(:empty)) { position: sticky; bottom: 0; z-index: 1; background: linear-gradient(90deg, transparent, var(--paper) 20px calc(100% - 20px), transparent); -webkit-mask: linear-gradient(transparent, #000 8px); mask: linear-gradient(transparent, #000 8px) }
+
+#device-about { color: var(--muted); font-size: 15px }
+#device-about strong { color: var(--ink); font-weight: 600 }
+dl { margin: 14px 0 0; font-size: 15px }
+dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 9px 0; border-top: 1px solid var(--line) }
+dt { flex: none; color: var(--muted) }
+dd { margin: 0; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+#device-status > .files { margin: 10px 0 }
+#device-status > .folds { margin: 10px 0 24px }
+#diagnostics dl { margin-top: 0 }
+#device-status > dl { border-bottom: 1px solid var(--line) }
+#events { height: 150px; margin: 8px 0 16px; padding: 12px 14px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: 13px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere }
+.panel #copy-report { height: auto; padding: 12px; font: 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace }
+#profile-recovery { margin-bottom: 20px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface) }
+#reset-options p { margin-top: 10px; color: var(--muted) }
+
+dialog { width: min(420px, calc(100vw - 32px)); padding: 26px; border: 0; border-radius: 22px; background: var(--surface); color: var(--ink) }
+dialog::backdrop { background: rgb(20 16 13 / .5) }
+dialog h2 { font-size: 30px; line-height: 1.1 }
+dialog p { margin: 10px 0 14px; color: var(--muted) }
+.buttons { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; margin-top: 22px }
+.buttons button { min-height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 600 }
+.buttons button:not(.main):hover { color: var(--accent) }
+
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .device { width: min(112vw, max(640px, 84vw), 68svh); margin-top: 0 }
+  .below { margin-top: -26px }
+}
+@media (min-width: 640px) and (max-height: 560px) {
+  .device { width: min(100%, (100svh - 70px) * 1.1336) }
+}
+@media (max-width: 400px) {
+  .pair { gap: 14px 10px }
+  .pictures { gap: 6px }
+}

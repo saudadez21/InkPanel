@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+set(PROJECT_VER "panel-test")
+set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/../../firmware/components")
+set(SDKCONFIG "${CMAKE_BINARY_DIR}/sdkconfig")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+idf_build_set_property(MINIMAL_BUILD ON)
+project(panel_test)

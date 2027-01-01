@@ -1,0 +1,64 @@
+---
+import picture from "../assets/firmware/usb.webp";
+import Page from "../layouts/Page.astro";
+import { link, menu, site } from "../site";
+import "../styles/tools.css";
+import "../firmware/firmware.css";
+
+const recovery = `${site.repository}/blob/main/docs/recovery.md`;
+const configure = menu.find(({ label }) => label === "Configure")!.href;
+---
+
+<Page themes title="Firmware" description="Install or update the InkPanel firmware over USB in your browser." skip={{ href: "#title", label: "Skip to the installer" }}>
+  <main id="content">
+    <div class="stage">
+      <img src={picture.src} width={picture.width} height={picture.height} alt="The back of InkPanel with a USB-C cable plugged in" />
+    </div>
+
+    <section class="panel" aria-labelledby="title">
+      <p id="status" role="status">Not connected</p>
+      <h1 id="title" tabindex="-1">Firmware</h1>
+      <p id="text">Connect InkPanel or a new XIAO ESP32-C6 with a USB-C data cable to install or update the firmware.</p>
+
+      <dl id="facts">
+        <div><dt>Available version</dt><dd id="latest"></dd></div>
+        <div id="board-row" hidden><dt>On the board</dt><dd id="installed"></dd></div>
+        <div id="write-row" hidden><dt>Will be written</dt><dd id="files"></dd></div>
+      </dl>
+      <div id="working" hidden>
+        <p><span id="step" role="status"></span><span id="percent"></span></p>
+        <progress id="progress" max="1" aria-labelledby="step"></progress>
+      </div>
+      <label id="consent" hidden><input type="checkbox" id="ack" />This is the right board, and I have a backup or do not need its data.</label>
+      <p id="notice" role="alert" hidden></p>
+
+      <div class="actions">
+        <button class="main" id="connect" disabled>Connect</button>
+        <button class="main" id="write" hidden>Update</button>
+        <a class="main" id="configure" href={configure} hidden>Configure</a>
+        <button id="cancel" hidden>Disconnect</button>
+        <button id="again" hidden>Back</button>
+      </div>
+      <p id="hint">Connecting only checks the board.</p>
+      <noscript><p class="plain">Turn on JavaScript to install from this page.</p></noscript>
+
+      <details>
+        <summary>Connection help</summary>
+        <ul>
+          <li>If the port is not in the list, try another data cable and close other apps or tabs that use the board.</li>
+          <li>If the board does not answer, hold BOOT, tap RESET and release BOOT. Then connect again. Tap RESET to leave this mode.</li>
+          <li>After an interrupted installation the board may not be recognized. Connect and install again.</li>
+        </ul>
+      </details>
+      <p class="more">
+        <a id="download" href={link("firmware/InkPanel-USB.zip")} download>Download ZIP</a>
+        <a href={recovery}>Recovery guide</a>
+        <a href={link("licenses.txt")}>Licenses</a>
+      </p>
+    </section>
+  </main>
+</Page>
+
+<script>
+  import "../firmware/firmware";
+</script>

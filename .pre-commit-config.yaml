@@ -1,0 +1,53 @@
+minimum_pre_commit_version: "4.4.0"
+exclude: '^firmware/(build[^/]*/|managed_components/)|^tests/panel/build/|/generated/|\.(dxf|dwg|step|stp|stl)$'
+
+repos:
+  - repo: local
+    hooks:
+      - &text
+        id: trailing-whitespace
+        name: Trim trailing whitespace
+        language: unsupported
+        entry: uv run --locked trailing-whitespace-fixer --markdown-linebreak-ext=md
+        types: [text]
+      - <<: *text
+        id: end-of-file-fixer
+        name: Check final newline
+        entry: uv run --locked end-of-file-fixer
+      - <<: *text
+        id: mixed-line-ending
+        name: Normalize LF
+        entry: uv run --locked mixed-line-ending --fix=lf
+      - <<: *text
+        id: check-merge-conflict
+        name: Check merge markers
+        entry: uv run --locked python -m pre_commit_hooks.check_merge_conflict --assume-in-merge
+      - <<: *text
+        id: check-yaml
+        name: Validate YAML
+        entry: uv run --locked check-yaml
+        types: [yaml]
+      - <<: *text
+        id: check-toml
+        name: Validate TOML
+        entry: uv run --locked check-toml
+        types: [toml]
+      - <<: *text
+        id: detect-private-key
+        name: Check for private keys
+        entry: uv run --locked detect-private-key
+      - <<: *text
+        id: ruff-check
+        name: Ruff lint
+        entry: uv run --locked ruff check --fix
+        types: [python]
+      - <<: *text
+        id: ruff-format
+        name: Ruff format
+        entry: uv run --locked ruff format
+        types: [python]
+      - <<: *text
+        id: clang-format
+        name: Format C sources
+        entry: uv run --locked clang-format -i --style=file
+        files: '\.[ch]$'

@@ -1,0 +1,125 @@
+---
+import Page from "../layouts/Page.astro";
+import alpine from "../../../shared/alpine.png";
+import calendar from "../assets/home/screens/calendar.png";
+import weather from "../assets/home/screens/weather.png";
+import { link, site } from "../site";
+---
+
+<Page skip={{ href: "#make", label: "Skip to the end" }}>
+  <main id="top">
+    <div class="stage" aria-hidden="true"><canvas id="film"></canvas><i class="cue" id="cue"></i></div>
+
+    <!-- data-at: first and last screen of scrolling where the words show. -->
+    <section class="unseen" data-at="0 .5">
+      <h1>{site.name}</h1>
+      <p>{site.description}</p>
+    </section>
+    <div class="panels">
+      <section class="side" data-at="1.45 2.1">
+        <h2>Image</h2>
+        <p>Show a picture of your own.</p>
+        <img src={alpine.src} width="400" height="300" alt="" loading="lazy" />
+      </section>
+      <section class="side" data-at="2.35 3.05">
+        <h2>Weather</h2>
+        <p>Today's forecast.</p>
+        <img src={weather.src} width="400" height="300" alt="" loading="lazy" />
+      </section>
+      <section class="side" data-at="3.3 3.95">
+        <h2>Calendar</h2>
+        <p>The month, with a countdown.</p>
+        <img src={calendar.src} width="400" height="300" alt="" loading="lazy" />
+      </section>
+    </div>
+    <section class="over" id="make" data-at="4.85 6.4">
+      <h2>Build one</h2>
+      <p>Open source, built around the ESP32-C6.</p>
+      <a class="button" href={link("assembly.html")}>Assembly guide</a>
+    </section>
+
+    <footer data-at="5.4 6.4">
+      <a href={site.repository}>GitHub</a>
+      <a href={link("licenses.txt")}>Licenses</a>
+    </footer>
+  </main>
+</Page>
+
+<script>
+  import "../home/home";
+</script>
+
+<style is:global>
+  html { background: var(--night) }
+</style>
+
+<style>
+  /* Without the film this is an ordinary page: the title, three panels and the way to build one.
+     The script adds "film" once the browser can draw it. */
+  main { --screens: 7; background: var(--paper) }
+  .stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--paper) url(../assets/home/wide/poster.webp) 78% 78% / cover }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s }
+  .stage canvas:global(.ready) { opacity: 1 }
+  .cue { display: none }
+  h2 { font-size: clamp(40px, 5.1vw, 92px); line-height: 1.02 }
+  section p { margin: 22px 0 0; font-size: clamp(18px, 1.45vw, 24px); line-height: 1.42; max-width: 25em; text-wrap: pretty }
+  .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 72px); max-width: 2100px; margin: auto; padding: clamp(72px, 13vh, 150px) var(--gutter) }
+  .side { display: flex; flex-direction: column }
+  .side h2 { font-size: clamp(30px, 2.9vw, 52px) }
+  .side p { margin-top: 10px; font-size: clamp(17px, 1.3vw, 22px) }
+  .side img { order: -1; width: 100%; height: auto; margin-bottom: 26px; padding: 3.2%; border: 1.5px solid #a49d8f; border-radius: 22px; background: #f4f1ea }
+  .over { padding: 16vh var(--gutter) 10vh; text-align: center; background: var(--night); color: var(--white) }
+  .over p { margin: 16px auto 0; max-width: 34em }
+  .button { margin-top: 26px }
+  .button:focus-visible { outline-color: var(--white) }
+  footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px 18px; padding: 64px var(--gutter) 18px; background: var(--night); color: var(--white); font-size: 14px }
+  .unseen { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+
+  /* The film is this many screens tall. It ends one screen earlier. The last one is as tall as
+     the stage, which would otherwise be pushed up while the browser shows its toolbar. */
+  .film { position: relative; height: calc(var(--screens) * 100vh); height: calc((var(--screens) - 1) * 100svh + 100lvh) }
+  .film .stage { position: sticky; top: 0; height: 100vh; height: 100lvh }
+  .film .cue { display: block; position: absolute; left: 50%; bottom: calc(100lvh - 100svh + 22px); width: 2px; height: 48px; background: linear-gradient(#171614 0 0) 0 0 / 100% 40% no-repeat, rgb(23 22 20 / .28); animation: cue 2.2s cubic-bezier(.6, 0, .3, 1) infinite }
+  @keyframes cue { from { background-position: 0 -40px, 0 0 } to { background-position: 0 60px, 0 0 } }
+
+  /* Words stand still over the film while the camera moves, then hand over. */
+  .film :is(section, footer) { position: fixed; z-index: 2; margin: 0; padding: 0; opacity: 0; pointer-events: none; will-change: opacity, transform; background: none }
+  .film .panels { display: block; padding: 0 }
+  /* The script puts the device into the room beside or below these words. In a very wide
+     window the words come in from the side, to stay near it. */
+  .film .side { display: block }
+  .film :is(.side, .over) { left: max(var(--gutter), 50vw - 100vh); top: 50%; width: max-content; max-width: 34vw; translate: 0 -52% }
+  .film :is(.side, .over) h2 { font-size: clamp(34px, min(5.8vw, 12vh), 128px) }
+  .film :is(.side, .over) p { margin: 14px 0 0; font-size: clamp(16px, min(1.45vw, 3vh), 28px) }
+  .film .side img { display: none }
+  .film .over { text-align: left }
+  .film footer { z-index: 1; inset: auto 0 0; padding: 64px var(--gutter) 18px; background: linear-gradient(transparent, rgb(23 18 15 / .82) 80%) }
+
+  /* Too narrow for three in a row: words on the left of each panel, then above it. */
+  @media (max-width: 999px) {
+    .panels { grid-template-columns: minmax(0, 1fr); gap: clamp(48px, 7vw, 72px) }
+    .side { display: grid; grid-template: 1fr 1fr / 1fr 1.7fr; column-gap: 5vw }
+    .side h2 { align-self: end; font-size: clamp(34px, 5.4vw, 52px) }
+    .side img { order: 0; grid-area: 1 / 2 / 3 / 3; margin: 0; padding: 2.2% }
+  }
+  @media (max-width: 599px) {
+    .panels { padding-block: 64px }
+    .side { display: block }
+    .side img { margin-top: 20px; border-radius: 18px }
+  }
+  @media (max-aspect-ratio: 11/10), (max-width: 559px) {
+    /* The title in the picture needs this much width. */
+    .stage { height: min(100svh, 212vw); background-image: url(../assets/home/tall/poster.webp); background-position: 42% 78% }
+    h2, .film :is(.side, .over) h2 { font-size: clamp(38px, 8vw + 8px, 84px) }
+    .over p, .film :is(.side, .over) p { max-width: 25em; font-size: clamp(17px, 2.5vw, 24px) }
+    section p { margin-top: 16px }
+    .film :is(.side, .over) { bottom: auto; left: var(--gutter); right: var(--gutter); width: auto; max-width: none; top: clamp(76px, 12svh, 150px); translate: none }
+    .film .side h2 { max-width: 11em }
+    .film .cue { left: auto; right: var(--gutter) }
+    footer { font-size: 13px }
+  }
+  @media (max-height: 560px) { .film .cue { display: none } .film .button { margin-top: 18px; min-height: 44px } }
+  /* In a very wide window the title comes down to where the cue would be. */
+  @media (min-aspect-ratio: 2/1) { .film .cue { display: none } }
+  @media (prefers-reduced-motion: reduce) { .film .cue { animation: none } }
+</style>

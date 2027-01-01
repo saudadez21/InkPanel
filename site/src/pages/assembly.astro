@@ -1,0 +1,93 @@
+---
+import Page from "../layouts/Page.astro";
+import { steps, terminals } from "../assembly/steps";
+import { link, site } from "../site";
+import "../styles/tools.css";
+import "../assembly/assembly.css";
+
+const hardware = `${site.repository}/blob/main/hardware`;
+const pad = (n: number) => String(n).padStart(2, "0");
+const [first] = steps;
+---
+
+<Page themes title="Assembly" description="Build InkPanel with an interactive 3D guide to the frame, display, wiring and stand." skip={{ href: "#title", label: "Skip to the steps" }}>
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"></path></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"></path></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M3.5 11a8.5 8.5 0 1 1 1.9 6M3.5 5v6h6"></path></symbol>
+    <symbol id="aim" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4"></path><path d="m7 10 5-3 5 3v5l-5 3-5-3zm0 0 5 3 5-3m-5 3v5"></path></symbol>
+    <symbol id="list-icon" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"></path></symbol>
+    <symbol id="turn" viewBox="0 0 24 24"><path d="M7 17c-3-.9-5-2.7-5-5s4.5-5 10-5 10 2.2 10 5-4.5 5-10 5M9 14l3 3-3 3"></path></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"></path></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"></path></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"></path></symbol>
+  </svg>
+
+  <main id="content">
+    <section class="stage" aria-label="Interactive assembly" data-state="loading">
+      <canvas id="model" tabindex="-1" aria-label="Rotate by dragging, pinch to zoom, or pan with two fingers or the right mouse button. Press Home to reset."></canvas>
+      <span id="notice" role="status">Loading the model...</span>
+      <div class="views dock" role="group" aria-label="Camera angle">
+        <button data-view="front">Front</button><button data-view="back">Rear</button><button data-view="side">Side</button>
+        <button id="reset" title="Reset view (Home)" aria-label="Reset view"><svg class="icon"><use href="#aim"></use></svg></button>
+      </div>
+      <div class="hint dock"><svg class="icon"><use href="#turn"></use></svg><span class="mouse">Drag to rotate. Right-drag to pan.</span><span class="touch">Drag to rotate. Pinch to zoom.</span></div>
+      <label class="dock" id="explode" hidden>Explode<input type="range" min="0" max="100" value="0" aria-label="Explode current step" /></label>
+      <div class="zoom dock" role="group" aria-label="Zoom">
+        <button data-zoom="-1" title="Zoom out" aria-label="Zoom out"><svg class="icon"><use href="#minus"></use></svg></button>
+        <button data-zoom="1" title="Zoom in" aria-label="Zoom in"><svg class="icon"><use href="#plus"></use></svg></button>
+      </div>
+    </section>
+
+    <section class="instructions" aria-labelledby="title">
+      <div class="step-meta">
+        <span id="counter">Step 01 / {steps.length}</span>
+        <button id="replay" title="Replay this step" hidden><svg class="icon"><use href="#again"></use></svg>Replay</button>
+        <button id="contents" aria-haspopup="dialog" aria-controls="picker"><svg class="icon"><use href="#list-icon"></use></svg>All steps</button>
+      </div>
+      <div id="progress" aria-label="Jump to step" role="group">
+        {steps.map(({ title }, i) => <button title={title} aria-label={`Step ${i + 1}. ${title}`}></button>)}
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h1 id="title" tabindex="-1">{first.title}</h1>
+        <p id="instruction">{first.text}</p>
+      </div>
+      <div id="parts"></div>
+      <section id="wiring" aria-label="Display signal to BFF terminal" hidden>
+        <div class="key">Display <svg class="icon"><use href="#right"></use></svg> BFF</div>
+        <div id="signals">
+          {terminals.map(([signal, label]) => <button data-signal={signal} title={`Highlight ${signal} to ${label}`}>{signal}<strong>{label}</strong></button>)}
+        </div>
+      </section>
+      <div class="actions">
+        <button id="previous"><svg class="icon"><use href="#left"></use></svg>Previous</button>
+        <button id="next" data-after={link("firmware.html")}><span>Next</span><svg class="icon"><use href="#right"></use></svg></button>
+      </div>
+      <p class="more">
+        <a href={`${hardware}/BOM.md`}>Parts and wiring</a>
+        <a href={`${hardware}/enclosure/laser/README.md`}>Cutting files</a>
+        <a href={link("licenses.txt")}>Licenses</a>
+      </p>
+    </section>
+
+    <noscript>
+      <ol class="plain">
+        {steps.map(({ title, text, parts, view }) => <li><h2>{title}</h2><p>{text}</p><p>{parts.map(([name, count]) => `${count} x ${name}`).join(", ")}</p>
+          {view === "wire" && <table><thead><tr><th>Display</th><th>BFF</th></tr></thead><tbody>{terminals.map(([signal, label]) => <tr><td>{signal}</td><td>{label}</td></tr>)}</tbody></table>}
+        </li>)}
+      </ol>
+      <p class="plain">
+        <a href={`${hardware}/BOM.md`}>Parts and wiring</a>, <a href={`${hardware}/enclosure/laser/README.md`}>cutting files</a>, <a href={link("firmware.html")}>firmware</a>, <a href={link("licenses.txt")}>licenses</a>
+      </p>
+    </noscript>
+  </main>
+
+  <dialog id="picker" aria-labelledby="picker-name">
+    <div><h2 id="picker-name">All steps</h2><button id="close" aria-label="Close"><svg class="icon"><use href="#cross"></use></svg></button></div>
+    <div id="list">{steps.map(({ title }, i) => <button><span>{pad(i + 1)}</span>{title}</button>)}</div>
+  </dialog>
+</Page>
+
+<script>
+  import "../assembly/assembly";
+</script>

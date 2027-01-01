@@ -1,0 +1,397 @@
+---
+import picture from "../assets/configure/front.webp";
+import Choice from "../components/Choice.astro";
+import Page from "../layouts/Page.astro";
+import { link, site } from "../site";
+import "../styles/tools.css";
+import "../styles/form.css";
+import "../configure/configure.css";
+
+const guide = `${site.repository}/blob/main/docs/guide.md`;
+// The scripts in src/configure find each element by its id.
+---
+
+<Page themes title="Configure" description="Choose what InkPanel shows, see it on the screen and save it over USB." skip={{ href: "#device-title", label: "Skip to the settings" }}
+  connect={["https://api.open-meteo.com", "https://geocoding-api.open-meteo.com"]}>
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"></path></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"></path></symbol>
+    <symbol id="turn" viewBox="0 0 24 24"><path d="M20.5 11a8.5 8.5 0 1 0-2 6M20.5 5v6h-6"></path></symbol>
+    <symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path></symbol>
+  </svg>
+
+  <main id="content">
+    <section class="stage" id="panel-preview" aria-label="Preview">
+      <div class="device">
+        <img src={picture.src} width={picture.width} height={picture.height} alt="" />
+        <canvas id="panel-frame" width="400" height="300" role="img" aria-label="What the screen shows"></canvas>
+        <canvas id="cfg-imageOriginal" width="400" height="300" role="img" aria-label="The picture before conversion" hidden></canvas>
+      </div>
+      <div class="below">
+        <div class="switch" id="forecast-source" role="group" aria-label="Forecast" hidden>
+          <button id="preview-sample" aria-pressed="true">Sample</button>
+          <button id="preview-live" title="Get the forecast from Open-Meteo" aria-pressed="false">Live</button>
+        </div>
+        <div class="switch" id="preview-date" role="group" aria-label="Date to preview" hidden>
+          <button id="day-previous" aria-label="Previous day"><svg class="icon"><use href="#left"></use></svg></button>
+          <input type="date" id="today" min="2000-01-01" max="2099-12-31" aria-label="Preview date" />
+          <button id="day-next" aria-label="Next day"><svg class="icon"><use href="#right"></use></svg></button>
+          <button id="today-reset">Today</button>
+        </div>
+        <button class="switch" id="cfg-imageCompare" aria-pressed="false" hidden>Show original</button>
+        <a id="weather-credit" href="https://open-meteo.com/" hidden>Weather by Open-Meteo</a>
+        <p id="preview-note" role="status"></p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="device-title">
+      <div class="top">
+        <p class="status" id="device-connection" role="status">Not connected</p>
+        <button class="main" id="device-connect" disabled>Connect</button>
+        <button id="device-disconnect" hidden>Disconnect</button>
+      </div>
+      <div class="heading">
+        <h1 id="device-title" tabindex="-1">Configure</h1>
+        <div class="switch" id="device-tabs" role="group" aria-label="Device" hidden>
+          <button id="settings-tab" aria-controls="device-settings" aria-pressed="true">Settings</button>
+          <button id="status-tab" aria-controls="device-status" aria-pressed="false">Status</button>
+        </div>
+      </div>
+      <p id="phone-help" hidden>You can try the settings here and export them. To connect over USB, use a computer and a browser that supports serial ports, such as Chrome.</p>
+      <p id="loading" role="status">Loading...</p>
+      <noscript><p>Turn on JavaScript to change the settings.</p></noscript>
+      <p class="notice" id="device-notice" role="alert" hidden></p>
+
+      <form id="device-settings" autocomplete="off" novalidate hidden>
+        <fieldset id="config-fields">
+          <input type="hidden" id="cfg-panel" />
+          <div id="panels" role="group" aria-label="Panel">
+            <button type="button" data-panel="weather" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M6 20a4 4 0 1 1 0-8 6 6 0 0 1 11.8 1A3.5 3.5 0 1 1 18 20Z"></path><path d="M14 7a4 4 0 1 1 4 5m-1-9V1m4 4 1-1m0 5h1"></path></svg>Weather</button>
+            <button type="button" data-panel="calendar" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18m-14 5h2m3 0h2"></path></svg>Calendar</button>
+            <button type="button" data-panel="image" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="9" r="1.5"></circle><path d="m3 17 5-4 3 3 5-6 5 6"></path></svg>Image</button>
+          </div>
+          <small id="cfg-scheduleHint" hidden></small>
+
+          <!-- Weather -->
+          <div id="cfg-place-box">
+            <div class="row">
+              <label for="cfg-query">Location</label>
+              <button class="text" type="button" id="cfg-locate"><svg class="icon"><use href="#aim"></use></svg>Use current location</button>
+            </div>
+            <div class="search">
+              <input id="cfg-query" type="search" enterkeyhint="search" maxlength="120" spellcheck="false" placeholder="City or postal code" aria-describedby="cfg-search-info" />
+              <button id="cfg-find" type="button" aria-controls="cfg-matches">Search</button>
+            </div>
+            <div class="row">
+              <small class="feedback" id="cfg-feedback" role="status"></small>
+              <button class="text" id="cfg-clear-results" type="button" hidden>Cancel</button>
+            </div>
+            <div class="matches" id="cfg-matches" hidden><ul id="cfg-places" aria-label="Search results"></ul></div>
+            <details id="cfg-place-options">
+              <summary>Coordinates, time zone or location code</summary>
+              <div class="fields" id="cfg-custom">
+                <label>Display name<input id="cfg-name" required maxlength="63" pattern="[\x20-\x7e]+" title="Use printable ASCII characters." /></label>
+                <label>Time zone<input id="cfg-timezone" spellcheck="false" required maxlength="47" list="cfg-zones" placeholder="America/New_York" /></label>
+                <datalist id="cfg-zones"></datalist>
+                <div class="pair">
+                  <label>Latitude<input id="cfg-latitude" type="number" required min="-90" max="90" step="any" /></label>
+                  <label>Longitude<input id="cfg-longitude" type="number" required min="-180" max="180" step="any" /></label>
+                </div>
+                <label>Precision after a search
+                  <select id="cfg-precision">{[1, 2, 3, 4, 5, 6].map(n => <option value={n} selected={n === 2}>{n} decimal {n === 1 ? "place" : "places"}</option>)}</select>
+                </label>
+                <div id="cfg-code-box">
+                  <label for="cfg-code">Location code</label>
+                  <div class="search">
+                    <input id="cfg-code" spellcheck="false" maxlength="180" placeholder="INKLOC1|..." />
+                    <button type="button" id="cfg-applyCode">Apply code</button>
+                  </div>
+                </div>
+              </div>
+              <small id="cfg-search-info">Search sends the city or postal code to <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a>. Place data by <a href="https://www.geonames.org/">GeoNames</a>.</small>
+            </details>
+          </div>
+
+          <!-- Image -->
+          <div class="fields" id="cfg-image" hidden>
+            <div>
+              <select id="cfg-imageSource" hidden><option value="builtin">Built-in</option><option value="custom">Custom</option></select>
+              <div class="pictures" role="group" aria-label="Picture">
+                <button type="button" id="cfg-imageBuiltin" aria-pressed="true">Built-in<small>Landscape</small></button>
+                <div id="cfg-imageSlots"></div>
+              </div>
+              <small id="cfg-imageState" role="status"></small>
+              <div class="row" id="cfg-imageStorage" hidden>
+                <button class="text" type="button" id="cfg-imageRead" hidden>Try again</button>
+                <button class="text danger" type="button" id="cfg-imageDelete">Delete saved image</button>
+              </div>
+            </div>
+            <div class="picker">
+              <label>
+                <span>Choose file</span><span id="cfg-imageName">Drop or paste</span>
+                <input type="file" id="cfg-imageFile" accept="image/png,image/jpeg,image/webp" aria-label="Choose PNG, JPEG or WebP" />
+              </label>
+              <button class="text" type="button" id="cfg-imageDiscard" hidden>Remove</button>
+            </div>
+            <div class="fields" id="cfg-imageTools" hidden>
+              <div class="pair">
+                <div class="row wide"><small>Drag the picture on the screen to move it.</small><button class="text" type="button" id="cfg-imageReset">Reset edits</button></div>
+                <label>Framing<select id="cfg-imageFit"><option value="cover">Fill and crop</option><option value="contain">Fit whole image</option></select></label>
+                <button class="soft" type="button" id="cfg-imageRotate"><svg class="icon"><use href="#turn"></use></svg>Rotate 90&deg;</button>
+                <label class="wide">Zoom <output id="cfg-zoomValue" for="cfg-imageZoom"></output><input type="range" id="cfg-imageZoom" min="100" max="400" step="5" value="100" /></label>
+              </div>
+              <details id="cfg-imageLook">
+                <summary>Adjust the conversion</summary>
+                <div class="pair">
+                  <label>Preset<select id="cfg-imagePreset"><option value="photo">Photo</option><option value="document">Document</option><option value="pixel">Pixel art</option></select></label>
+                  <label>Conversion
+                    <select id="cfg-imageMode">
+                      <option value="dither">Floyd-Steinberg</option>
+                      <option value="atkinson">Atkinson</option>
+                      <option value="ordered">Bayer 4x4</option>
+                      <option value="nearest">Four shades</option>
+                      <option value="threshold">Black &amp; white</option>
+                    </select>
+                  </label>
+                  <label><span id="cfg-toneLabel">Brightness</span> <output id="cfg-toneValue" for="cfg-imageThreshold"></output><input type="range" id="cfg-imageThreshold" min="1" max="255" value="128" /></label>
+                  <label id="cfg-imageContrastControl">Contrast <output id="cfg-imageContrastValue" for="cfg-imageContrast"></output><input type="range" id="cfg-imageContrast" min="-100" max="100" value="0" /></label>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- Every panel -->
+          <div class="lines">
+            <div id="cfg-weather" hidden>
+              <Choice id="fahrenheit" label="Temperature" options={["\u00b0C", "\u00b0F"]} />
+              <Choice id="clock12" label="Clock" options={["24-hour", "12-hour"]} />
+            </div>
+            <label class="line" id="cfg-date-box" hidden>Date format<select id="cfg-dateStyle"><option>Mon 6 July</option><option>Mon, July 6</option><option>2026-07-06</option></select></label>
+            <div id="cfg-calendarZone-box" hidden>
+              <label class="line">Time zone<select id="cfg-calendarZone"></select></label>
+              <label class="line">Start week on Monday<input type="checkbox" id="cfg-mondayStart" /></label>
+            </div>
+            <Choice id="dark" label="Theme" options={["Light", "Dark"]} />
+          </div>
+
+          <!-- Calendar -->
+          <div class="fields" id="cfg-calendar" hidden>
+            <div>
+              <div class="line"><span>Countdowns <span id="cfg-eventCount"></span></span><button class="text" type="button" id="cfg-eventAdd">+ Add event</button></div>
+              <div class="events" id="cfg-eventList">
+                <div class="fields" id="cfg-eventEditor" hidden>
+                  <label>Title (optional)<input id="cfg-eventTitle" maxlength="24" pattern="[\x20-\x7e]+" title="Use up to 24 printable ASCII characters." /></label>
+                  <div class="pair">
+                    <label>First date<input id="cfg-eventDate" type="date" min="2000-01-01" max="2099-12-31" required aria-describedby="cfg-event-note" /></label>
+                    <label>Repeat<select id="cfg-eventYearly" aria-describedby="cfg-event-note"><option value="never">Never</option><option value="yearly">Yearly</option></select></label>
+                  </div>
+                  <small id="cfg-event-note"></small>
+                  <div class="row">
+                    <button class="text" type="button" id="cfg-eventUp">Move up</button>
+                    <button class="text" type="button" id="cfg-eventDown">Move down</button>
+                    <button class="text danger" type="button" id="cfg-eventRemove">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Less often -->
+          <div class="folds">
+            <details id="cfg-wifi" hidden>
+              <summary>Wi-Fi network <span id="cfg-network"></span></summary>
+              <div class="fields">
+                <div class="search">
+                  <label>Network name (2.4 GHz)<input id="cfg-ssid" required maxlength="32" spellcheck="false" autocapitalize="none" /></label>
+                  <button type="button" id="cfg-scan" aria-controls="cfg-nearby" hidden>Scan</button>
+                </div>
+                <label id="cfg-nearby" hidden>Nearby networks<select id="cfg-networks"></select></label>
+                <label id="cfg-secret">Wi-Fi password<input id="cfg-password" type="password" maxlength="63" autocomplete="new-password" /></label>
+                <label class="check"><input type="checkbox" id="cfg-open" />Open network (no password)</label>
+                <small id="cfg-network-change" role="status" hidden>Changing the saved network or password turns off local management.</small>
+                <div id="cfg-network-tools" hidden>
+                  <div class="row">
+                    <button class="text" type="button" id="cfg-test" aria-describedby="cfg-network-note">Check network</button>
+                    <button class="text" type="button" id="cfg-cancel" hidden>Cancel</button>
+                  </div>
+                  <small id="cfg-network-note">Tests the connection and the clock without saving.</small>
+                  <small role="status" id="cfg-result"></small>
+                  <small id="cfg-measurements"></small>
+                </div>
+              </div>
+            </details>
+            <details id="cfg-schedule">
+              <summary>Schedule <span id="cfg-scheduleSummary"></span></summary>
+              <div class="fields">
+                <label>Display mode<select id="cfg-scheduleMode"><option value="manual">Manual</option><option value="schedule">Daily schedule</option><option value="rotation">Rotation</option></select></label>
+                <label id="cfg-scheduleClock" hidden>Schedule time zone<select id="cfg-scheduleZone"></select></label>
+                <div id="cfg-daily" hidden>
+                  <div class="row"><span>Switch at</span><button class="text" type="button" id="cfg-addEntry">+ Add time</button></div>
+                  <div class="rows timed" id="cfg-entries"></div>
+                  <small>Repeats daily. The last panel stays on overnight.</small>
+                </div>
+                <div class="fields" id="cfg-cycle" hidden>
+                  <label>Switch every<select id="cfg-intervalRotation"></select></label>
+                  <div>
+                    <div class="row"><span>Play in order</span><button class="text" type="button" id="cfg-addTarget">+ Add panel</button></div>
+                    <div class="rows" id="cfg-rotation"></div>
+                    <small>Unavailable panels are skipped.</small>
+                  </div>
+                </div>
+                <label class="check"><input type="checkbox" id="cfg-quiet" aria-controls="cfg-quietHours" />Quiet hours</label>
+                <div id="cfg-quietHours" hidden>
+                  <div class="pair">
+                    <label>From<input type="time" id="cfg-quietStart" /></label>
+                    <label>Until<input type="time" id="cfg-quietEnd" /></label>
+                  </div>
+                  <small>Pauses rotation and automatic weather updates. Daily switches still run.</small>
+                </div>
+                <small class="problem" id="cfg-scheduleIssue" role="alert" hidden></small>
+              </div>
+            </details>
+            <details>
+              <summary>Display options</summary>
+              <div class="fields">
+                <div class="pair" id="cfg-formats">
+                  <label>Fetch every (min)<input id="cfg-interval" type="number" min="15" max="180" required /></label>
+                  <label>Min. screen interval<select id="cfg-screenInterval" required></select></label>
+                </div>
+                <Choice id="rotate180" label="Orientation" options={["0\u00b0", "180\u00b0"]} />
+              </div>
+            </details>
+            <details id="cfg-access" hidden>
+              <summary>Device name and access <span id="cfg-accessSummary"></span></summary>
+              <div class="fields">
+                <label>Device name<input id="cfg-deviceName" required maxlength="24" spellcheck="false" autocapitalize="none" autocomplete="off" title="Use lowercase letters, numbers and internal hyphens." /></label>
+                <label id="cfg-hotspot">New setup hotspot password<input id="cfg-apPassword" type="password" placeholder="Leave blank to keep current" autocomplete="new-password" maxlength="12" pattern="[A-Za-z0-9]{10,12}" title="Use 10 to 12 letters or numbers." /></label>
+                <div class="fields" id="cfg-management" hidden>
+                  <label class="check"><input id="cfg-lanSetup" type="checkbox" aria-describedby="cfg-lan-note" />Local management</label>
+                  <small id="cfg-lan-note"></small>
+                  <div id="cfg-lan-tools" hidden>
+                    <div class="row"><small id="cfg-lan-status" role="status"></small><button class="text" id="cfg-lan-refresh" type="button">Refresh</button></div>
+                    <div id="cfg-lan-address" hidden>
+                      <canvas id="cfg-lan-qr" role="img" aria-label="Scan to open local management"></canvas>
+                      <a id="cfg-lan-link" target="_blank" rel="noreferrer"></a>
+                      <a id="cfg-lan-ip" target="_blank" rel="noreferrer" hidden></a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </fieldset>
+
+        <div class="folds after">
+          <details>
+            <summary>Import, export or reset</summary>
+            <div class="row files" role="group" aria-label="Settings file">
+              <input id="cfg-importFile" type="file" accept=".json,application/json" hidden />
+              <button class="text" id="cfg-import" type="button">Import a file</button>
+              <button class="text" id="cfg-export" type="button" aria-haspopup="dialog" aria-controls="cfg-exportDialog">Export to a file</button>
+              <button class="text" id="cfg-reset" type="button">Reset draft</button>
+            </div>
+          </details>
+        </div>
+        <div class="save">
+          <p id="cfg-message" role="status"></p>
+          <p id="cfg-other-edits" hidden></p>
+          <div>
+            <button id="cfg-reload" type="button" hidden>Revert</button>
+            <button class="main" id="cfg-save" type="button" hidden disabled>Save &amp; apply</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="device-status" hidden>
+        <div id="profile-recovery" hidden>
+          <p role="status" id="recovery-hint"></p>
+          <div id="reset-options" hidden>
+            <p>Resetting clears Wi-Fi and preferences and changes the hotspot password. Saved images stay in storage but need to be uploaded again.</p>
+            <button class="text danger" id="reset-settings">Reset settings...</button>
+          </div>
+        </div>
+        <p id="device-about"><strong id="device-version"></strong> <span id="device-details"></span></p>
+        <dl>
+          <div><dt>Network</dt><dd id="device-network"></dd></div>
+          <div><dt>Clock</dt><dd id="device-clock"></dd></div>
+          <div><dt>Weather</dt><dd id="device-weather"></dd></div>
+          <div id="weather-issue" hidden><dt>Forecast error</dt><dd id="device-weather-error"></dd></div>
+          <div><dt>Display</dt><dd id="device-display"></dd></div>
+          <div><dt>Panel update</dt><dd id="device-apply"></dd></div>
+          <div><dt>Last error</dt><dd id="device-error"></dd></div>
+          <div><dt>Uptime</dt><dd id="uptime"></dd></div>
+        </dl>
+        <div class="row files">
+          <button class="text" id="device-refresh">Read status</button>
+          <button class="text" id="refresh-screen" title="Clear a faint previous picture">Refresh screen</button>
+          <button class="text" id="monitor" aria-pressed="false" aria-controls="events">Start monitor</button>
+        </div>
+        <div id="events" role="log" aria-label="Device events" tabindex="0" hidden></div>
+        <div class="folds">
+          <details id="diagnostics">
+            <summary>Diagnostics</summary>
+            <dl>
+              <div><dt>Operating mode</dt><dd id="device-mode"></dd></div>
+              <div><dt>Last refresh</dt><dd id="last-refresh"></dd></div>
+              <div><dt>BUSY time</dt><dd id="busy-ms"></dd></div>
+              <div><dt>Minimum free heap</dt><dd id="min_heap"></dd></div>
+              <div><dt>Largest free block</dt><dd id="largest_block"></dd></div>
+              <div><dt>Main stack free</dt><dd id="main_stack"></dd></div>
+              <div><dt>USB stack free</dt><dd id="usb_stack"></dd></div>
+              <div><dt>Forecast stack free</dt><dd id="forecast_stack"></dd></div>
+              <div><dt>Dropped USB messages</dt><dd id="tx_dropped"></dd></div>
+            </dl>
+            <div class="row"><button class="text" id="copy-diagnostics">Copy diagnostics</button><small id="copy-status" role="status"></small></div>
+            <textarea id="copy-report" aria-label="Diagnostics to copy" rows="12" readonly hidden></textarea>
+          </details>
+          <details id="factory-options" hidden>
+            <summary>Factory reset</summary>
+            <p>Erase all settings and saved images. InkPanel keeps its firmware and built-in landscape.</p>
+            <button type="button" class="text danger" id="factory-reset">Reset InkPanel...</button>
+          </details>
+        </div>
+      </div>
+
+      <div class="folds">
+        <details>
+          <summary>Setup help</summary>
+          <ul>
+            <li>New board? Install the <a href={link("firmware.html")}>firmware</a> first.</li>
+            <li>Use a USB-C data cable. Choose Connect, then the Espressif port. If it's missing, close other apps or tabs using the board.</li>
+            <li>Weather and Calendar need a 2.4 GHz Wi-Fi network. Pictures work without one.</li>
+            <li>For phone setup, hold BOOT until the LED lights, then release. Scan the left QR code to join the hotspot and the right one to open settings.</li>
+            <li>Need to set a city offline? Make a <a href={link("location.html")}>location code</a> before joining the hotspot.</li>
+          </ul>
+        </details>
+      </div>
+      <p class="more">
+        <a href={guide}>User guide</a>
+        <a href={link("licenses.txt")}>Licenses</a>
+      </p>
+    </section>
+  </main>
+
+  <dialog id="cfg-exportDialog" aria-labelledby="export-title" aria-describedby="export-info">
+    <h2 id="export-title">Export settings</h2>
+    <p id="export-info">Wi-Fi, passwords and images are not included.</p>
+    <label class="check"><input id="cfg-includeLocation" type="checkbox" autofocus />Include weather location</label>
+    <label class="check" id="cfg-exportName" hidden><input id="cfg-includeName" type="checkbox" />Include device name</label>
+    <div class="buttons">
+      <button id="cfg-exportClose">Cancel</button>
+      <button class="main" id="cfg-download" type="button">Download</button>
+    </div>
+  </dialog>
+  <dialog id="draft-choice" aria-labelledby="draft-title" aria-describedby="draft-info">
+    <h2 id="draft-title">Keep your edits?</h2>
+    <p id="draft-info">Choose <strong>Keep edits</strong> to add your changes to InkPanel's settings.</p>
+    <div class="buttons">
+      <button type="button" id="draft-cancel">Cancel</button>
+      <button type="button" id="draft-load">Discard edits</button>
+      <button type="button" class="main" id="draft-keep" autofocus>Keep edits</button>
+    </div>
+  </dialog>
+</Page>
+
+<script>
+  import "../configure/configure";
+</script>

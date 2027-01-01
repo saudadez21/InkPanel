@@ -1,0 +1,6 @@
+# Name,    Type, SubType, Offset,   Size,     Flags
+# Keep settings and PHY in place. Reserve the last 512 KiB without formatting it.
+nvs,       data, nvs,       0x9000,   0x6000,
+phy_init,  data, phy,       0xf000,   0x1000,
+factory,   app,  factory,   0x10000,  0x370000,
+userdata,  data, undefined, 0x380000, 0x80000,

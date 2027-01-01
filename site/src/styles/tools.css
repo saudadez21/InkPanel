@@ -1,0 +1,39 @@
+/* Shared by the pages where people do something: Assembly, Configure and Firmware.
+   Each color is written as light-dark(light, dark). They follow the computer until someone
+   uses the button in the header. "html:root" outranks ":root" in base.css, whichever file
+   loads first. */
+html:root {
+  color-scheme: light dark;
+  --paper: light-dark(#e6e2da, #1b1714);
+  --ink: light-dark(#171614, #f6f1e8);
+  --bar: light-dark(rgb(240 236 228 / .74), rgb(48 43 39 / .74));
+  --muted: light-dark(#5c574c, #c0b8ab);
+  --accent: light-dark(#8a3f13, #f0b183);
+  --line: light-dark(#cbc5b8, #443d37);
+  --edge: light-dark(#a49d8f, #766c61);
+  --surface: light-dark(#f4f1ea, #2a2521);
+  --warning: light-dark(#93380c, #ffb27a);
+  --glow: light-dark(#f7f4ee, #4a423a);
+  accent-color: var(--accent);
+}
+html:root[data-theme="light"] { color-scheme: light }
+html:root[data-theme="dark"] { color-scheme: dark }
+html body { font-size: 16px }
+[hidden] { display: none !important }
+button, input, select { font: inherit; color: inherit }
+button { background: none; border: 0; padding: 0; cursor: pointer }
+button:disabled { cursor: default }
+p { margin: 0 }
+/* Page styles set --picture, --gap and --text for this layout. */
+#content {
+  --inset: max(var(--gutter), 18vh);
+  --both: calc(var(--picture) + var(--inset) + var(--gap) + var(--text));
+  --side: clamp(var(--gutter), 100vw - 205vh, (100vw - var(--both)) / 2);
+  --shift: clamp(0px, 3 * var(--side) - 100vw + var(--both) - var(--inset), var(--side) - var(--gutter));
+  --middle: calc((100vw + var(--shift) - var(--side) - var(--gap) - var(--text)) / 2);
+}
+.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.more { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 22px; font-size: 14px; color: var(--muted) }
+.more a { display: inline-flex; align-items: center; min-height: 28px; text-underline-offset: 3px }
+.more a:hover { color: var(--accent) }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important } }

@@ -1,0 +1,32 @@
+{
+  "name": "inkpanel-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "firmware": "node tools/firmware/unpack.mjs",
+    "setup": "node --disable-warning=ExperimentalWarning tools/setup.mjs",
+    "speed": "node tools/speed.mjs",
+    "test": "astro check && astro build && node --test tests/*.test.mjs ../tests/web/*.test.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.0.1",
+    "astro": "7.5.3",
+    "esptool-js": "0.7.1",
+    "qrcode-generator": "2.0.4",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/three": "0.187.0",
+    "@types/w3c-web-serial": "1.0.9",
+    "playwright-core": "1.66.1",
+    "typescript": "6.0.3"
+  }
+}

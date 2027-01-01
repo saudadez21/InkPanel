@@ -1,0 +1,39 @@
+# ESP-IDF local configuration and build products
+/firmware/build*/
+/firmware/sdkconfig
+/firmware/sdkconfig.old
+/firmware/managed_components/
+/firmware/.cache/
+/firmware/compile_commands.json
+/tests/panel/build/
+/tests/panel/managed_components/
+
+# Host tooling
+/.venv/
+/build/
+/dist/
+node_modules/
+/site/dist/
+/site/.astro/
+/site/public/firmware/
+/hardware/enclosure/build/
+/hardware/enclosure/.cache/
+/hardware/enclosure/**/*.dwg
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local credentials and signing material
+.env
+.env.*
+*.key
+*.pem
+*.p12

@@ -1,0 +1,35 @@
+* text=auto eol=lf
+
+*.c text
+*.h text
+*.inc text
+*.py text
+*.toml text
+*.lock text
+*.yml text
+*.yaml text
+*.json text
+*.csv text
+*.md text
+*.svg text
+*.cmake text
+CMakeLists.txt text
+sdkconfig.defaults text
+
+*.woff2 binary
+*.avif binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.bin binary
+*.wasm binary
+*.pdf binary
+*.zip binary
+*.dwg binary
+*.dxf binary
+*.step binary
+*.stp binary
+*.stl binary
+*.glb binary

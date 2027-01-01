@@ -1,0 +1,25 @@
+/* The map is about twice as wide as it is high. */
+main#content { --picture: calc(208vh - 125px) }
+.stage { padding: 60px 0 0 max(0px, var(--gutter) - var(--shift)) }
+.stage svg { max-height: 100% }
+.lead { margin: 14px 0 26px; font-size: clamp(17px, 1.25vw, 20px); text-wrap: pretty }
+.search + .row { margin-top: 6px }
+.panel .code { margin-top: 24px }
+.panel #code { height: auto; padding: 12px 14px; field-sizing: content; min-height: 74px; resize: none; font: 15px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere }
+#copy, #send { width: 100%; min-height: 50px; margin-top: 12px }
+#send-status { margin-top: 8px }
+/* Opened from the settings page of an InkPanel, which takes the code by itself. */
+body:not(.linked) .for-device, .linked:not(.show-code) .for-copy { display: none }
+.linked #send { margin-top: 26px }
+.linked #copy { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--edge) }
+.linked #copy:enabled:hover { color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent) }
+.note, #validation, #copy-status { margin-top: 10px }
+[aria-invalid=true] { border-color: var(--warning) !important }
+.folds { margin-top: 26px }
+.more { justify-content: space-between }
+
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .stage { padding: 74px var(--gutter) 0 }
+  .lead { margin: 10px 0 20px }
+}
+@media (max-width: 480px) { .search button { padding: 0 14px } }

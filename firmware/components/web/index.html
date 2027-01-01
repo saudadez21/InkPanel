@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InkPanel</title>
+<style>
+/* The colours and controls of the website, with the fonts of the phone. */
+:root {
+  --paper:#e6e2da; --ink:#171614; --muted:#5c574c; --accent:#8a3f13; --line:#cbc5b8; --edge:#a49d8f;
+  --surface:#f4f1ea; --warning:#93380c; --picked:#d5d2cc; --bar:#efebe4;
+  color-scheme:light; accent-color:var(--accent);
+  font:16px/1.5 system-ui,sans-serif; background:var(--paper); color:var(--ink); -webkit-text-size-adjust:100%
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --paper:#1b1714; --ink:#f6f1e8; --muted:#c0b8ab; --accent:#f0b183; --line:#443d37; --edge:#766c61;
+    --surface:#2a2521; --warning:#ffb27a; --picked:#47423d; --bar:#302b27; color-scheme:dark
+  }
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body, h1, h2, p, figure, fieldset { margin:0 }
+button, input, select, textarea { color:inherit; font:inherit }
+button, select, summary, input[type=checkbox] { cursor:pointer }
+button { background:none; border:0; padding:0 }
+button:disabled { cursor:default }
+a { color:inherit; text-underline-offset:3px }
+:focus-visible { outline:3px solid; outline-offset:3px; border-radius:3px }
+h1, h2 { font:400 40px/1.05 Newsreader,"Iowan Old Style",Georgia,serif; letter-spacing:-.02em }
+h2 { font-size:28px }
+small, p { color:var(--muted); font-size:14px; line-height:1.45; display:block }
+small:empty, p:empty { display:none }
+
+header { display:flex; align-items:center; gap:14px; max-width:1240px; margin:auto; padding:12px 20px }
+header svg { width:24px; flex:none }
+header p { margin-right:auto; color:var(--ink); font-size:16px; font-weight:650; line-height:1.3 }
+header small { font-weight:400; font-variant-numeric:tabular-nums }
+#close, .soft { display:grid; place-items:center; flex:none; min-height:44px; padding:0 18px; border:1px solid var(--edge); border-radius:22px; font-size:15px; font-weight:600; text-decoration:none }
+#close:enabled:hover, .soft:hover { border-color:var(--accent); color:var(--accent) }
+
+main { max-width:1240px; margin:auto; padding:0 20px 28px }
+figure { text-align:center }
+.screen { width:min(100%,340px); margin:4px auto 10px; padding:10px; border:1.5px solid var(--edge); border-radius:20px; background:#f4f1ea; isolation:isolate }
+canvas { display:block; width:100%; mix-blend-mode:multiply }
+.screen:has(.dark) { background:#000 }
+canvas.dark { mix-blend-mode:normal }
+canvas.crop { touch-action:none; cursor:grab }
+canvas.crop:active { cursor:grabbing }
+figcaption { min-height:21px; color:var(--muted); font-size:13px }
+
+form, #controls, .fields { display:grid; gap:16px; min-width:0; grid-template-columns:minmax(0,1fr) }
+#controls { gap:20px }
+fieldset { border:0; min-width:0; padding:0 }
+h1 { margin-top:14px }
+label, .label { display:block; min-width:0; font-size:14px; font-weight:500 }
+label > input:not([type=checkbox]), select, textarea, .password {
+  display:block; width:100%; min-width:0; min-height:46px; margin-top:6px; padding:9px 12px;
+  border:1px solid var(--line); border-radius:12px; background:var(--surface); font-size:16px; font-weight:400
+}
+select {
+  appearance:none; -webkit-appearance:none; padding-right:30px; text-overflow:ellipsis;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(-45deg,transparent 50%,var(--muted) 50%);
+  background-size:6px 6px; background-position:right 18px center,right 13px center; background-repeat:no-repeat
+}
+textarea { resize:vertical; line-height:1.4; overflow-wrap:anywhere }
+:is(input,select,textarea):focus-visible, .password:focus-within { outline:2px solid var(--accent); outline-offset:0; border-radius:12px }
+.password { display:flex; padding:0 12px }
+.password input { flex:1; min-width:0; border:0; padding:0; background:none; outline:0 !important }
+.text, .password button { min-height:36px; color:var(--accent); font-size:14px; font-weight:600 }
+.text:disabled { opacity:.45 }
+#scan { margin:-9px 0 } /* Keep the touch area without a taller row. */
+[aria-invalid=true] { border-color:var(--warning) }
+.check { display:flex; align-items:center; gap:11px; min-height:32px; font-size:15px; cursor:pointer }
+.check input { width:19px; height:19px; margin:0; flex:none }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px }
+.row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px }
+
+.panels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.panels button, .pictures button { min-height:50px; border:1px solid var(--line); border-radius:14px; background:var(--surface); font-size:15px; font-weight:500 }
+.pictures { display:grid; grid-template-columns:1.5fr repeat(4,1fr); gap:6px; margin-top:6px }
+.pictures button { border-radius:12px; padding:4px 0; line-height:1.3 }
+.pictures small { font-size:12px; font-weight:400 }
+.pictures :disabled { opacity:.5 }
+:is(.panels,.pictures) [aria-pressed=true] { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink) }
+.lines > div:not(.line) { display:contents }
+.line { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:57px; border-top:1px solid var(--line); font-size:16px; font-weight:500 }
+.fields > .line { border:0; min-height:42px }
+.line > select, .choice { flex:none; width:min(206px,56%); height:42px; min-height:0; margin:0; padding-block:0; font-size:15px }
+.line > input { width:20px; height:20px; margin:0 }
+.choice { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; border:1px solid var(--line); border-radius:12px; background:var(--surface) }
+.choice button { border-radius:9px; color:var(--muted); font-size:15px; font-weight:500 }
+.choice [aria-pressed=true] { background:var(--picked); color:var(--ink); font-weight:600 }
+
+.place { display:flex; align-items:center; gap:12px; margin:6px 0 8px; padding:8px 8px 8px 14px; border:1px solid var(--line); border-radius:16px; background:var(--surface) }
+.place div { flex:1; min-width:0; overflow-wrap:anywhere }
+.place a { display:flex; gap:7px }
+.place svg { width:12px }
+.place b { display:block; font-weight:600; line-height:1.3 }
+#codeStatus { color:var(--warning); margin-top:6px }
+#choosePhoto { width:100%; min-height:50px; border:1px dashed var(--edge); border-radius:14px; font-weight:600 }
+.notice { padding:12px 14px; border-radius:14px; background:var(--bar) }
+
+summary { display:flex; align-items:center; gap:12px; min-height:50px; font-weight:500; list-style:none }
+summary::-webkit-details-marker { display:none }
+summary::after { content:""; flex:none; width:8px; height:8px; margin:-4px 5px 0 auto; border:solid var(--muted); border-width:0 1.7px 1.7px 0; transform:rotate(45deg) }
+details[open] > summary::after { margin-top:5px; transform:rotate(225deg) }
+summary span { margin-left:auto; min-width:0; overflow:hidden; color:var(--muted); font-size:14px; font-weight:400; text-overflow:ellipsis; white-space:nowrap }
+summary span + span, summary:has(span)::after { margin-left:0 }
+details > :not(summary) { margin-bottom:18px }
+.folds { border-bottom:1px solid var(--line) }
+.folds > details, #eventList > details { border-top:1px solid var(--line) }
+#placeDetails > summary { min-height:42px; color:var(--muted); font-size:14px }
+#eventList summary b { min-width:0; overflow:hidden; font-weight:500; text-overflow:ellipsis; white-space:nowrap }
+#eventCount { color:var(--muted); font-weight:400 }
+#version { font:13px ui-monospace,monospace; overflow-wrap:anywhere }
+
+.save { position:sticky; bottom:0; display:grid; gap:8px; margin:0 -20px; padding:16px 20px; background:linear-gradient(transparent,var(--paper) 14px) }
+.main { min-height:50px; padding:0 24px; border-radius:25px; background:var(--ink); color:var(--paper); font-weight:600 }
+.main:enabled:hover { background:var(--accent) }
+:disabled .main, .main:disabled { opacity:.45 }
+#error { color:var(--warning); font-weight:500; overflow-wrap:anywhere }
+#saved { color:var(--accent); font-weight:500 }
+
+#done { display:grid; gap:14px; justify-items:start; width:min(440px,100% - 40px); margin:clamp(24px,16vh,150px) auto }
+dialog { width:min(420px,100% - 32px); padding:24px; border:0; border-radius:22px; background:var(--surface); color:var(--ink) }
+dialog::backdrop { background:#14100d80 }
+dialog p { margin:10px 0 20px; font-size:16px }
+dialog .row { justify-content:end; gap:8px }
+dialog button { min-height:44px; padding:0 16px; font-weight:600 }
+
+@media(min-width:820px) {
+  main { display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,420px); gap:clamp(24px,5vw,72px); align-items:start }
+  figure { position:sticky; top:0; display:grid; align-content:center; min-height:calc(100vh - 80px) }
+  .screen { width:min(100%,600px,(100vh - 150px)*1.3); padding:16px; border-radius:28px }
+  h1 { margin-top:6vh; font-size:48px }
+}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 32 32" role="img" aria-label="InkPanel"><path fill="currentColor" d="M2 2h9v28H2zM14 2h8a8 8 0 1 1-8 8zM14 21h9v9h-9z"/></svg>
+  <p>InkPanel<small><span id="status" role="status">Connecting...</span> <span id="idle" hidden></span></small></p>
+  <button type="button" id="close" hidden disabled>Exit</button>
+</header>
+<main id="setup" hidden>
+  <figure>
+    <div class="screen">
+      <canvas id="screen" width="400" height="300" role="img" aria-label="What the screen shows"></canvas>
+    </div>
+    <figcaption>
+      <span id="source" aria-live="polite"></span>
+      <span id="weatherCredit" hidden>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></span>
+    </figcaption>
+  </figure>
+  <form id="settings" method="post" autocomplete="off" novalidate>
+    <fieldset id="controls" disabled>
+      <h1>Settings</h1>
+      <div class="folds" id="network">
+        <details id="networkFold">
+          <summary>Wi-Fi network <span id="networkName"></span></summary>
+          <div class="fields">
+            <div>
+              <div class="row"><label for="nearby">Network (2.4 GHz)</label><button type="button" class="text" id="scan">Refresh</button></div>
+              <select id="nearby"><option value="">Choose a network</option></select>
+            </div>
+            <label id="otherNetwork" hidden>Network name
+              <input id="ssid" required maxlength="32" autocapitalize="none" spellcheck="false">
+            </label>
+            <div id="wifiSecret">
+              <label for="password">Wi-Fi password</label>
+              <div class="password">
+                <input id="password" type="password" autocomplete="new-password" maxlength="63">
+                <button type="button" aria-controls="password">Show</button>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="open">Open network (no password)</label>
+            <small id="networkHint"></small>
+            <small id="networkChange" hidden>Changing the network or its password turns off local management.</small>
+          </div>
+        </details>
+      </div>
+      <div class="notice" id="automation" hidden>
+        <p id="automationHint"></p>
+        <label class="check"><input type="checkbox" id="switchManual">Always show the panel I choose</label>
+      </div>
+      <input type="hidden" id="panel">
+      <div class="panels" role="group" aria-label="Panel">
+        <button type="button" data-panel="weather">Weather</button>
+        <button type="button" data-panel="calendar">Calendar</button>
+        <button type="button" data-panel="image">Image</button>
+      </div>
+      <div class="fields" id="content">
+        <div id="location">
+          <span class="label">Location</span>
+          <div class="place">
+            <div><b id="placeName"></b><small id="placeZone"></small></div>
+            <a class="soft" id="findPlace" href="https://saudadez21.github.io/InkPanel/location.html" target="_blank" rel="opener">Find a city <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          </div>
+          <small id="placeHint" role="status"></small>
+          <details id="placeDetails">
+            <summary>Location code, name and coordinates</summary>
+            <div class="fields">
+              <div>
+                <label>Location code
+                  <textarea id="locationCode" rows="2" autocapitalize="none" spellcheck="false" aria-describedby="codeStatus" placeholder="Paste an INKLOC1 code"></textarea>
+                </label>
+                <small id="codeStatus" role="status"></small>
+              </div>
+              <label>Display name
+                <input id="name" required maxlength="63" pattern="[\x20-\x7e]+" title="Use letters, numbers and punctuation in ASCII.">
+              </label>
+              <label>Time zone
+                <input id="timezone" required maxlength="47" pattern="[A-Za-z0-9_\/+\-]+" spellcheck="false" autocapitalize="none" placeholder="America/New_York">
+              </label>
+              <div class="pair">
+                <label>Latitude<input id="latitude" required type="number" step="any" min="-90" max="90"></label>
+                <label>Longitude<input id="longitude" required type="number" step="any" min="-180" max="180"></label>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div id="imageField" role="group" aria-label="Picture" hidden>
+          <span class="label">Picture</span>
+          <div class="pictures">
+            <button type="button" data-for="imageSource" value="0">Built-in<small>Landscape</small></button>
+            <button type="button" data-for="imageSource" value="1">1<small id="slot1"></small></button>
+            <button type="button" data-for="imageSource" value="2">2<small id="slot2"></small></button>
+            <button type="button" data-for="imageSource" value="3">3<small id="slot3"></small></button>
+            <button type="button" data-for="imageSource" value="4">4<small id="slot4"></small></button>
+          </div>
+          <select id="imageSource" disabled hidden>
+            <option value="builtin">Built-in</option>
+            <option id="imageSlot1" value="1" disabled>1</option>
+            <option id="imageSlot2" value="2" disabled>2</option>
+            <option id="imageSlot3" value="3" disabled>3</option>
+            <option id="imageSlot4" value="4" disabled>4</option>
+          </select>
+        </div>
+        <fieldset class="fields" id="photoPicker" hidden disabled>
+          <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
+          <button id="choosePhoto" type="button">Choose a photo</button>
+          <div class="pair" id="photoTools" hidden>
+            <label>Save to
+              <select id="photoSlot">
+                <option id="destination1" value="1"></option>
+                <option id="destination2" value="2"></option>
+                <option id="destination3" value="3"></option>
+                <option id="destination4" value="4"></option>
+              </select>
+            </label>
+            <label>Framing
+              <select id="photoFit">
+                <option value="cover">Fill and crop</option>
+                <option value="contain">Fit whole image</option>
+              </select>
+            </label>
+          </div>
+          <div class="row"><small id="imageHint" role="status"></small><button class="text" id="cancelPhoto" type="button" hidden>Remove photo</button></div>
+        </fieldset>
+        <div class="lines">
+          <div id="formats">
+            <div class="line" role="group" aria-label="Temperature"><span>Temperature</span>
+              <div class="choice"><button type="button" data-for="fahrenheit" value="0">&deg;C</button><button type="button" data-for="fahrenheit" value="1">&deg;F</button></div>
+              <select id="fahrenheit" hidden><option>C</option><option>F</option></select></div>
+            <div class="line" role="group" aria-label="Clock"><span>Clock</span>
+              <div class="choice"><button type="button" data-for="clock12" value="0">24-hour</button><button type="button" data-for="clock12" value="1">12-hour</button></div>
+              <select id="clock12" hidden><option>24</option><option>12</option></select></div>
+          </div>
+          <label class="line" id="dateField">Date format<select id="dateStyle"><option>Mon 6 July</option><option>Mon, July 6</option><option>2026-07-06</option></select></label>
+          <div id="zoneField">
+          <label class="line">Time zone
+            <select id="calendarZone" required>
+              <option value="America/New_York">New York (Eastern)</option>
+              <option value="America/Chicago">Chicago (Central)</option>
+              <option value="America/Denver">Denver (Mountain)</option>
+              <option value="America/Los_Angeles">Los Angeles (Pacific)</option>
+              <option value="America/Phoenix">Phoenix (Arizona)</option>
+              <option value="America/Anchorage">Anchorage (Alaska)</option>
+              <option value="America/Adak">Adak (Aleutians)</option>
+              <option value="Pacific/Honolulu">Honolulu (Hawaii)</option>
+              <option value="Asia/Shanghai">Shanghai</option>
+              <option value="Asia/Tokyo">Tokyo</option>
+              <option value="UTC">UTC</option>
+            </select>
+          </label>
+          <label class="line">Start week on Monday<input type="checkbox" id="mondayStart"></label>
+          </div>
+          <div class="line" role="group" aria-label="Theme"><span>Theme</span>
+            <div class="choice"><button type="button" data-for="dark" value="0">Light</button><button type="button" data-for="dark" value="1">Dark</button></div>
+            <select id="dark" hidden><option>Light</option><option>Dark</option></select></div>
+        </div>
+        <fieldset class="fields" id="calendarFields" hidden disabled>
+          <div>
+            <div class="line">
+              <span>Countdowns <span id="eventCount">0 / 8</span></span>
+              <button class="text" type="button" id="addEvent">+ Add event</button>
+            </div>
+            <div id="eventList"></div>
+            <template id="eventRow">
+              <details name="events">
+                <summary><b></b><span></span></summary>
+                <div class="fields">
+                  <label>Title (optional)
+                    <input data-title maxlength="24" pattern="[\x20-\x7E]{0,24}" title="Use up to 24 printable ASCII characters.">
+                  </label>
+                  <div class="pair">
+                    <label>First date<input type="date" min="2000-01-01" max="2099-12-31" required></label>
+                    <label>Repeat
+                      <select><option value="never">Never</option><option value="yearly">Yearly</option></select>
+                    </label>
+                  </div>
+                  <small hidden>Repeats on February 28 in non-leap years.</small>
+                  <div class="row">
+                    <button class="text" type="button" data-up>Move up</button>
+                    <button class="text" type="button" data-down>Move down</button>
+                    <button class="text" type="button" data-remove>Remove</button>
+                  </div>
+                </div>
+              </details>
+            </template>
+            <small id="orderHint" hidden>For events on the same day, the first one is shown.</small>
+          </div>
+        </fieldset>
+      </div>
+      <div class="folds">
+        <details>
+          <summary>Display options</summary>
+          <div class="fields">
+            <div class="pair" id="intervalField">
+              <label>Fetch every (min)<input id="interval" type="number" required min="15" max="180" step="1" inputmode="numeric"></label>
+              <label>Min. screen interval
+                <select id="screenInterval" required>
+                  <option value="0">Each forecast</option>
+                  <option value="15">15 min</option>
+                  <option value="30">30 min</option>
+                  <option value="60">60 min</option>
+                  <option value="120">120 min</option>
+                  <option value="180">180 min</option>
+                </select>
+              </label>
+            </div>
+            <div class="line" role="group" aria-label="Orientation"><span>Orientation</span>
+              <div class="choice"><button type="button" data-for="rotate180" value="0">0&deg;</button><button type="button" data-for="rotate180" value="1">180&deg;</button></div>
+              <select id="rotate180" hidden><option>0</option><option>180</option></select></div>
+          </div>
+        </details>
+        <details id="hotspot">
+          <summary>Setup hotspot password</summary>
+          <div>
+            <label for="apPassword">New password</label>
+            <div class="password">
+              <input id="apPassword" type="password" placeholder="Leave blank to keep current" autocomplete="new-password" maxlength="12" pattern="[A-Za-z0-9]{10,12}" title="Use 10 to 12 letters or numbers." aria-describedby="apHint">
+              <button type="button" aria-controls="apPassword">Show</button>
+            </div>
+            <small id="apHint">10 to 12 letters or numbers. Used from the next setup.</small>
+          </div>
+        </details>
+      </div>
+      <small>Firmware <span id="version"></span></small>
+      <div class="save">
+        <p id="error" role="alert"></p>
+        <small id="saved" role="status" hidden></small>
+        <button class="main" id="save" type="submit">Save &amp; exit</button>
+      </div>
+    </fieldset>
+  </form>
+</main>
+<dialog id="panelChange" aria-labelledby="switchTitle" aria-describedby="switchHint">
+  <h2 id="switchTitle">Unsaved changes</h2>
+  <p id="switchHint"></p>
+  <div class="row">
+    <button id="cancelSwitch" type="button" autofocus>Cancel</button>
+    <button id="discardSwitch" type="button">Discard</button>
+    <button class="main" id="saveSwitch" type="button">Save &amp; exit</button>
+  </div>
+</dialog>
+<section id="done" hidden aria-live="polite">
+  <h2 id="result"></h2>
+  <p id="instructions"></p>
+  <button class="main" type="button" id="reload" hidden>Reload</button>
+</section>
+<script>
+'use strict';
+/* INKPANEL_IMAGE_TOOLS */
+const $ = id => document.getElementById(id);
+const form = $('settings');
+let saved, lastSSID, dirty = false, timer, previewSequence = 0;
+let setupId, activityTimer, activityLimit, idleUntil = 0, countdown;
+
+$('reload').onclick = () => location.reload();
+
+function endPage(title, hint, reload = saved?.lanActive) {
+  if (!$('done').hidden) return;
+  clearActivity();
+  clearTimeout(timer);
+  clearTimeout(countdown);
+  ++previewSequence;
+  resetPhoto();
+  clearPreview();
+  $('controls').disabled = $('close').disabled = true;
+  $('panelChange').close();
+  form.reset();
+  $('setup').hidden = $('close').hidden = $('status').hidden = $('idle').hidden = true;
+  $('result').textContent = title;
+  $('instructions').textContent = hint;
+  $('reload').hidden = !reload;
+  $('done').hidden = false;
+}
+
+function sessionEnded() {
+  if (idleUntil && Date.now() >= idleUntil) {
+    endPage('Setup timed out', 'Hold BOOT for 3 seconds and release to start again.');
+  }
+  return !$('done').hidden;
+}
+
+function showIdleTime() {
+  clearTimeout(countdown);
+  if (!idleUntil || sessionEnded()) return;
+  const left = Math.ceil((idleUntil - Date.now()) / 1000);
+  const time = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  $('idle').textContent = `Closes in ${time}`;
+  countdown = setTimeout(showIdleTime, 1000);
+}
+
+function clearActivity() {
+  clearTimeout(activityTimer);
+  clearTimeout(activityLimit);
+  activityLimit = undefined;
+}
+
+async function request(path, data, pixels) {
+  if (sessionEnded()) throw new Error('Session ended.');
+  if (data && !setupId) throw new Error('Reload to reconnect.');
+  // Accepted settings requests already count as activity on the panel.
+  clearActivity();
+  const sent = Date.now();
+  const generation = previewSequence;
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), path === 'image' ? 25000 : 10000);
+  try {
+    const headers = {};
+    if (setupId) headers['X-InkPanel-Setup'] = setupId;
+    const options = {signal:abort.signal, cache:'no-store', redirect:'error', headers};
+    if (data) {
+      options.method = 'POST';
+      headers['Content-Type'] = 'application/json';
+      headers['X-InkPanel-Revision'] = String(saved.revision);
+      options.body = JSON.stringify(data);
+      if (path === 'image') {
+        if (pixels?.length !== FRAME_SIZE) throw new Error('Choose a photo first.');
+        const patch = new TextEncoder().encode(options.body);
+        const bytes = new Uint8Array(patch.length + FRAME_SIZE);
+        bytes.set(patch);
+        bytes.set(pixels, patch.length);
+        headers['Content-Type'] = 'application/octet-stream';
+        headers['X-InkPanel-CRC32'] = crc32(bytes);
+        if (!saved.lanActive && saved.images[data.imageSlot - 1] === 'ready') headers['X-InkPanel-Replace'] = '1';
+        options.body = bytes;
+      }
+    }
+    const response = await fetch('/api/' + path, options);
+    const frame = response.ok && path === 'preview';
+    const result = frame ? await response.arrayBuffer() : await response.json();
+    // A late activity or preview response must not replace the result of a save.
+    const scan = path === 'networks';
+    const background = scan || path === 'activity' || path === 'preview';
+    if (sessionEnded() || (background && $('controls').disabled) ||
+        (path === 'preview' && generation !== previewSequence)) throw new Error('Request superseded.');
+    if (path === 'config') setupId ??= response.headers.get('X-InkPanel-Setup');
+    if (response.status === 409) {
+      endPage('Settings changed', 'Reload to see the latest settings.', true);
+      throw new Error('Settings changed.');
+    }
+    if (response.status === 403) {
+      endPage('Session ended', 'Reload to reconnect.', true);
+      throw new Error('Session ended.');
+    }
+    if (!response.ok || (result.error && !scan)) throw new Error(result.error || 'Request failed.');
+    if (!frame && !scan && data && result.ok !== true) throw new TypeError('Missing acknowledgement.');
+    if (!(path === 'config' ? result : saved).lanActive) {
+      idleUntil = Math.max(idleUntil, sent + 5 * 60 * 1000);
+      showIdleTime();
+    }
+    return frame ? {bytes:new Uint8Array(result), sample:response.headers.get('X-InkPanel-Sample') === '1'} : result;
+  } catch (error) {
+    if (error.name === 'Error') throw error;
+    const lost = new Error('Connection lost. Check your Wi-Fi and reload.');
+    lost.uncertain = path === 'save' || path === 'image';
+    throw lost;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function sendActivity() {
+  if (document.hidden || $('controls').disabled) return;
+  request('activity', {}).catch(error => {
+    if (!$('controls').disabled) $('error').textContent = error.message;
+  });
+}
+
+// Report the last interaction in a burst, and at least once per 10 s during continuous use.
+function noteActivity(event) {
+  if (!idleUntil || !event.isTrusted || document.hidden || $('controls').disabled || sessionEnded()) return;
+  clearTimeout(activityTimer);
+  activityTimer = setTimeout(sendActivity, 400);
+  // Do not wait out the debounce window if the hotspot is about to close.
+  const remaining = idleUntil - Date.now();
+  activityLimit ??= setTimeout(sendActivity, remaining < 12000 ? 0 : 10000);
+}
+for (const type of ['pointerdown', 'click', 'keydown', 'input', 'change', 'wheel', 'scroll']) {
+  document.addEventListener(type, noteActivity, {capture:true, passive:true});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearActivity();
+  else if (idleUntil) showIdleTime();
+});
+
+// Buttons that stand for the options of a hidden select, and for the panels.
+const choices = document.querySelectorAll('[data-for]');
+const panels = document.querySelectorAll('[data-panel]');
+function showChoices() {
+  for (const button of choices) {
+    const select = $(button.dataset.for), index = Number(button.value);
+    button.setAttribute('aria-pressed', String(select.selectedIndex === index));
+    button.disabled = select.options[index].disabled;
+  }
+  for (const button of panels) {
+    button.setAttribute('aria-pressed', String(button.dataset.panel === $('panel').value));
+  }
+}
+for (const button of choices) {
+  button.onclick = () => {
+    const select = $(button.dataset.for);
+    select.selectedIndex = Number(button.value);
+    form.oninput({target:select});
+  };
+}
+for (const button of panels) {
+  button.onclick = () => {
+    $('panel').value = button.dataset.panel;
+    form.oninput({target:$('panel')});
+  };
+}
+for (const button of document.querySelectorAll('.password button')) {
+  button.onclick = () => {
+    const input = $(button.getAttribute('aria-controls'));
+    const reveal = input.type === 'password';
+    input.type = reveal ? 'text' : 'password';
+    button.textContent = reveal ? 'Hide' : 'Show';
+  };
+}
+
+function preferences() {
+  const data = {panel:$('panel').value,
+    dark:$('dark').selectedIndex === 1, rotate180:$('rotate180').selectedIndex === 1};
+  if ($('switchManual').checked) data.schedule = {...saved.schedule, mode:'manual'};
+  if (data.panel === 'image') {
+    const source = photo ? $('photoSlot').value : $('imageSource').value;
+    return source === 'builtin' ? {...data, imageSource:source}
+      : {...data, imageSource:'custom', imageSlot:Number(source)};
+  }
+  if (data.panel === 'calendar') {
+    return {...data, calendarZone:$('calendarZone').value, mondayStart:$('mondayStart').checked,
+      calendarEvents:Array.from($('eventList').children, readEvent)};
+  }
+  // Calendar and the schedule move to the time zone of a new city, unless they have one of their own.
+  const input = $('timezone').value, zone = input === saved.timezone ? input : zoneName(input);
+  const previous = saved.timezone.toLowerCase();
+  if (zone && zone.toLowerCase() !== previous) {
+    if (saved.calendarZone.toLowerCase() === previous) data.calendarZone = zone;
+    if (saved.schedule.zone.toLowerCase() === previous) data.schedule = {...saved.schedule, ...data.schedule, zone};
+  }
+  return {...data, name:$('name').value, timezone:zone || input,
+    latitude:$('latitude').valueAsNumber, longitude:$('longitude').valueAsNumber,
+    interval:$('interval').valueAsNumber, screenInterval:Number($('screenInterval').value),
+    dateStyle:$('dateStyle').selectedIndex,
+    fahrenheit:$('fahrenheit').selectedIndex === 1, clock12:$('clock12').selectedIndex === 1};
+}
+
+// Phones list their own zones, which works on the hotspot without internet.
+function addZones(label, zones) {
+  const group = document.createElement('optgroup');
+  group.label = label;
+  group.append(...zones.map(id => new Option(id.slice(id.indexOf('/') + 1).replace(/_/g, ' ').replace(/\//g, ', '), id)));
+  $('calendarZone').append(group);
+}
+const zones = {};
+for (const id of Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : []) {
+  const region = id.split('/')[0];
+  if (region !== id) (zones[region] = zones[region] || []).push(id);
+}
+for (const region in zones) addZones(region, zones[region]);
+
+function timeZoneError(timezone) {
+  if (!/^[A-Za-z][A-Za-z0-9_+/-]{0,46}$/.test(timezone)) {
+    return 'Enter an IANA time zone such as America/New_York.';
+  }
+  try {
+    new Intl.DateTimeFormat('en', {timeZone:timezone});
+    return '';
+  } catch {
+    return 'This browser does not recognize the time zone.';
+  }
+}
+
+// Use the browser's spelling for new input, including aliases.
+function zoneName(id) {
+  if (timeZoneError(id)) return '';
+  return new Intl.DateTimeFormat('en', {timeZone:id}).resolvedOptions().timeZone;
+}
+
+function zoneNote() {
+  const {timezone, calendarZone = saved.calendarZone, schedule = saved.schedule} = preferences();
+  const place = timezone.toLowerCase(), zone = schedule.zone;
+  if (calendarZone === zone) return 'Calendar and Schedule ' + (zone.toLowerCase() === place ? 'use its time zone too.' : 'stay on ' + zone + '.');
+  return [['Calendar', calendarZone], ['Schedule', zone]].filter(([, id]) => id.toLowerCase() !== place)
+    .map(([name, id]) => name + ' stays on ' + id + '.').join(' ');
+}
+
+function parseLocationCode(text) {
+  const fields = text.split('|').map(field => field.trim());
+  const [version, lat, lon, timezone, name] = fields;
+  if (version !== 'INKLOC1' || fields.length !== 5) {
+    return {error:'Paste a complete INKLOC1 code with five fields.'};
+  }
+  const decimal = /^[+-]?\d+(?:\.\d+)?$/;
+  if (!decimal.test(lat) || Math.abs(Number(lat)) > 90) {
+    return {error:'Latitude must be a number from -90 to 90.'};
+  }
+  if (!decimal.test(lon) || Math.abs(Number(lon)) > 180) {
+    return {error:'Longitude must be a number from -180 to 180.'};
+  }
+  const error = timeZoneError(timezone);
+  if (error) return {error};
+  if (!/^[\x20-\x7e]{1,63}$/.test(name)) {
+    return {error:'Use 1 to 63 printable ASCII characters for the display name.'};
+  }
+  return {latitude:Number(lat), longitude:Number(lon), timezone, name};
+}
+
+function placeHint(text) {
+  $('placeHint').textContent = text || (saved.lanActive ? '' : 'No internet here? Paste a location code below.');
+}
+
+function usePlace(place) {
+  for (const key of ['latitude','longitude','timezone','name']) $(key).value = place[key];
+  placeHint('Location updated. ' + zoneNote() + ' Save to keep it.');
+  $('error').textContent = $('saved').textContent = '';
+  dirty = true;
+  validate();
+  preview();
+}
+
+function checkLocationCode() {
+  const text = $('locationCode').value.trim();
+  const place = parseLocationCode(text);
+  const invalid = Boolean(text && place.error);
+  $('locationCode').setAttribute('aria-invalid', String(invalid));
+  $('codeStatus').textContent = invalid ? place.error : '';
+  return {...place, text, invalid};
+}
+
+// The location page of the website sends its code here. Nothing is saved until the
+// owner of this page does it. A code never replaces edits in another panel. The answer is
+// "ok", "busy" with other edits, "wait" during a request, or "closed" once setup has ended.
+function receivePlace(text) {
+  const place = parseLocationCode(text);
+  if (sessionEnded()) return 'closed';
+  if (place.error || $('controls').disabled) return 'wait';
+  if (activePanel !== 'weather') {
+    if (photo || panelContent() !== initialContent) return 'busy';
+    openPanel('weather');
+  }
+  $('locationCode').value = '';
+  checkLocationCode();
+  usePlace(place);
+  return 'ok';
+}
+
+// Listen to the tab that was opened here, not to an address: GitHub Pages may redirect
+// the website to another domain.
+const link = $('findPlace');
+let website;
+link.href += '#to=' + location.origin;
+link.onclick = event => {
+  website = open(link.href);
+  if (website) event.preventDefault();
+};
+addEventListener('message', event => {
+  if (!website || event.source !== website || typeof event.data !== 'string' || !event.data.startsWith('INKLOC1|')) return;
+  event.source.postMessage('INKLOC1 ' + receivePlace(event.data), event.origin);
+});
+
+// Without the first tab, the website comes back with the code in the address.
+function readAddress() {
+  if (!location.hash) return;
+  let code = '';
+  try { code = decodeURIComponent(location.hash.slice(1)); } catch {}
+  history.replaceState(null, '', location.pathname);
+  if (code.startsWith('INKLOC1|') && receivePlace(code) !== 'ok') $('error').textContent = 'Could not read the location code.';
+}
+
+function clearPreview() {
+  $('weatherCredit').hidden = true;
+  $('screen').getContext('2d').clearRect(0,0,400,300);
+  $('screen').classList.remove('dark');
+}
+
+function paintFrame(bytes, dark = false) {
+  const context = $('screen').getContext('2d');
+  const image = context.createImageData(400,300);
+  unpackFrame(image, bytes, dark);
+  context.putImageData(image,0,0);
+}
+
+function preview() {
+  clearTimeout(timer);
+  const id = ++previewSequence;
+  if (photo) return previewPhoto();
+  // An unfinished field keeps the last picture. Unfinished events are left out below.
+  const invalid = Array.from(form.querySelectorAll('#content :is(input,select,textarea):invalid')).some(field => !field.closest('#eventList'));
+  $('source').textContent = invalid ? 'Check settings' : '';
+  if (invalid) return;
+  timer = setTimeout(async () => {
+    const {interval, screenInterval, ...data} = preferences();
+    if (data.calendarEvents) {
+      data.calendarEvents = Array.from($('eventList').children).filter(row => !row.querySelector(':invalid')).map(readEvent);
+    }
+    try {
+      const {bytes, sample} = await request('preview', data);
+      if (id !== previewSequence) return;
+      paintFrame(bytes);
+      $('screen').classList.toggle('dark', data.dark);
+      $('weatherCredit').hidden = data.panel !== 'weather' || sample;
+      $('source').textContent = !sample ? '' : data.panel === 'calendar'
+        ? 'Sample date. Waiting for time sync.' : 'Showing a sample forecast.';
+    } catch {
+      if (id !== previewSequence) return;
+      clearPreview();
+      $('source').textContent = 'Preview unavailable';
+    }
+  }, 250);
+}
+
+let photo, drag;
+
+function resetPhoto() {
+  photo = drag = null;
+  $('screen').classList.remove('crop');
+  $('screen').removeAttribute('tabindex');
+  $('photoTools').hidden = $('cancelPhoto').hidden = true;
+  $('choosePhoto').textContent = 'Choose a photo';
+  $('save').disabled = $('saveSwitch').disabled = false;
+}
+
+function loadImageSource() {
+  resetPhoto();
+  saved.images.forEach((state, i) => {
+    $('imageSlot' + (i + 1)).disabled = state !== 'ready';
+    const slot = $('destination' + (i + 1));
+    slot.disabled = state !== 'empty' && (saved.lanActive || state !== 'ready');
+    $('slot' + (i + 1)).textContent = state === 'ready' ? 'Saved' : state === 'empty' ? 'Empty' : 'Error';
+    slot.textContent = (i + 1) + ' - ' + (state === 'empty' ? 'Empty' :
+      state !== 'ready' ? 'Error' : saved.lanActive ? 'Saved' : 'Replace');
+  });
+  let index = saved.images.indexOf('empty');
+  if (index < 0 && !saved.lanActive) index = saved.images.indexOf('ready');
+  $('choosePhoto').hidden = index < 0;
+  $('photoSlot').value = String(index + 1);
+  const selected = saved.imageSource === 'custom' && saved.images[saved.imageSlot - 1] === 'ready';
+  $('imageSource').value = selected ? String(saved.imageSlot) : 'builtin';
+  $('imageHint').textContent = saved.images.some(state => state !== 'empty' && state !== 'ready')
+    ? 'Check unavailable images over USB.'
+    : index < 0 ? 'All slots are full. Use the setup hotspot or USB to replace a photo.'
+    : saved.lanActive ? 'Add a photo to an empty slot. Use the setup hotspot or USB to replace a saved photo.'
+    : '';
+}
+
+function photoError() {
+  photo.bytes = photo.image = null;
+  $('save').disabled = $('saveSwitch').disabled = true;
+  $('imageHint').textContent = 'Cannot read this photo. Choose a JPEG, PNG or WebP, or cancel the upload.';
+  $('source').textContent = 'Preview unavailable';
+  clearPreview();
+}
+
+// Only the packed, upright light frame travels to InkPanel, even with the dark theme.
+function previewPhoto() {
+  if (!photo.image) return;
+  try {
+    const {image, context, dx, dy} = photo;
+    const rect = imageRect(image.naturalWidth, image.naturalHeight, $('photoFit').value, 1, dx, dy);
+    photo.dx = rect.dx;
+    photo.dy = rect.dy;
+    context.fillStyle = '#fff';
+    context.fillRect(0,0,400,300);
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, rect.x, rect.y, rect.w, rect.h);
+    photo.bytes = packImage(context.getImageData(0,0,400,300).data, 'dither', 128);
+    paintFrame(photo.bytes, $('dark').selectedIndex === 1);
+    $('screen').classList.toggle('dark', $('dark').selectedIndex === 1);
+    const crop = rect.w > 400 || rect.h > 300;
+    $('screen').classList.toggle('crop', crop);
+    if (crop) $('screen').tabIndex = 0;
+    else $('screen').removeAttribute('tabindex');
+    $('source').textContent = crop ? 'Drag the preview to adjust the crop.' : '';
+    $('imageHint').textContent = '';
+    $('save').disabled = $('saveSwitch').disabled = false;
+  } catch {
+    photoError();
+  }
+}
+
+$('choosePhoto').onclick = () => $('photoFile').click();
+$('photoFile').onchange = async () => {
+  const file = $('photoFile').files[0];
+  if (!file || $('controls').disabled || activePanel !== 'image') return;
+  $('photoFile').value = '';
+  dirty = true;
+  resetPhoto();
+  const draft = photo = {dx:0, dy:0};
+  $('saved').textContent = $('error').textContent = '';
+  $('save').disabled = $('saveSwitch').disabled = true;
+  $('choosePhoto').textContent = 'Change photo';
+  $('photoTools').hidden = $('cancelPhoto').hidden = false;
+  $('photoFit').value = 'cover';
+  $('imageHint').textContent = $('source').textContent = 'Preparing preview...';
+  panelFields();
+  clearPreview();
+  preview();
+  let url;
+  try {
+    url = URL.createObjectURL(file);
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    if (draft !== photo) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 400;
+    canvas.height = 300;
+    draft.context = canvas.getContext('2d', {willReadFrequently:true});
+    draft.image = image;
+    preview();
+    // A phone's file picker can return to the bottom of the form.
+    if (draft.bytes && screenCanvas.getBoundingClientRect().top < 0) {
+      screenCanvas.scrollIntoView({block:'center'});
+    }
+  } catch {
+    if (draft === photo) photoError();
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+  }
+};
+
+$('cancelPhoto').onclick = () => {
+  const previous = $('imageSource').value;
+  loadImageSource();
+  $('imageSource').value = previous;
+  $('error').textContent = '';
+  panelFields();
+  showChoices();
+  preview();
+};
+
+const screenCanvas = $('screen');
+function canCrop() {
+  return photo?.bytes && !$('controls').disabled && screenCanvas.classList.contains('crop');
+}
+screenCanvas.onpointerdown = event => {
+  if (!canCrop() || drag || event.button !== 0) return;
+  screenCanvas.setPointerCapture(event.pointerId);
+  drag = event;
+};
+screenCanvas.onpointerup = screenCanvas.onpointercancel = screenCanvas.onlostpointercapture = event => {
+  if (event.pointerId === drag?.pointerId) drag = null;
+};
+screenCanvas.onpointermove = event => {
+  if (event.pointerId !== drag?.pointerId || !canCrop()) return;
+  const rect = screenCanvas.getBoundingClientRect();
+  photo.dx += (event.clientX - drag.clientX) * 400 / rect.width;
+  photo.dy += (event.clientY - drag.clientY) * 300 / rect.height;
+  drag = event;
+  previewPhoto();
+};
+screenCanvas.onkeydown = event => {
+  if (!canCrop() || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return;
+  event.preventDefault();
+  photo.dx += 5 * ((event.key === 'ArrowRight') - (event.key === 'ArrowLeft'));
+  photo.dy += 5 * ((event.key === 'ArrowDown') - (event.key === 'ArrowUp'));
+  previewPhoto();
+};
+
+function readEvent(row) {
+  return {title:row.querySelector('[data-title]').value, date:row.querySelector('input[type=date]').value,
+    yearly:row.querySelector('select').value === 'yearly'};
+}
+
+function eventSummary(row) {
+  const event = readEvent(row);
+  row.querySelector('b').textContent = event.title.trim() || 'Event';
+  row.querySelector('span').textContent = event.date;
+  row.querySelector('small').hidden = !event.yearly || !event.date.endsWith('-02-29');
+}
+
+function eventControls() {
+  const rows = $('eventList').children;
+  $('eventCount').textContent = rows.length + ' / 8';
+  $('addEvent').disabled = rows.length >= 8;
+  $('orderHint').hidden = rows.length < 2;
+  for (const row of rows) {
+    const up = row.querySelector('[data-up]'), down = row.querySelector('[data-down]');
+    up.hidden = down.hidden = rows.length < 2;
+    up.disabled = !row.previousElementSibling;
+    down.disabled = !row.nextElementSibling;
+  }
+}
+
+function addEvent(event) {
+  const row = $('eventRow').content.firstElementChild.cloneNode(true);
+  const title = row.querySelector('[data-title]');
+  title.value = event.title;
+  row.querySelector('input[type=date]').value = event.date;
+  row.querySelector('select').value = event.yearly ? 'yearly' : 'never';
+  row.oninput = () => eventSummary(row);
+  row.querySelector('[data-up]').onclick = () => {
+    row.previousElementSibling.before(row);
+    eventsChanged(row);
+  };
+  row.querySelector('[data-down]').onclick = () => {
+    row.nextElementSibling.after(row);
+    eventsChanged(row);
+  };
+  row.querySelector('[data-remove]').onclick = () => {
+    const next = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    eventsChanged(next);
+  };
+  eventSummary(row);
+  $('eventList').append(row);
+  return row;
+}
+
+function eventsChanged(row) {
+  eventControls();
+  if (row) row.open = true;
+  (row ? row.querySelector('summary') : $('addEvent')).focus();
+  $('eventList').dispatchEvent(new Event('input', {bubbles:true}));
+}
+
+$('addEvent').onclick = () => {
+  const row = addEvent({title:'', date:'', yearly:false});
+  eventsChanged(row);
+  row.querySelector('[data-title]').focus();
+};
+
+function panelFields() {
+  const mode = saved.schedule.mode;
+  $('automation').hidden = mode === 'manual';
+  $('automationHint').textContent = (mode === 'schedule' ? 'The daily schedule' : 'Rotation') + ' chooses the panel. Edit it over USB.';
+  const calendar = $('panel').value === 'calendar';
+  const image = $('panel').value === 'image';
+  const weather = $('panel').value === 'weather';
+  $('imageField').hidden = $('imageSource').disabled = !image || !!photo;
+  $('photoPicker').hidden = $('photoPicker').disabled = !image;
+  $('calendarFields').hidden = $('calendarFields').disabled = $('calendarZone').disabled = !calendar;
+  $('intervalField').hidden = $('interval').disabled = $('screenInterval').disabled = !weather;
+  $('location').hidden = $('formats').hidden = $('dateField').hidden = !weather;
+  $('zoneField').hidden = !calendar;
+  for (const input of $('location').querySelectorAll('input,textarea')) input.disabled = !weather;
+}
+
+const OTHER = '\n'; // Never the name of a listed network.
+let networks = [];
+
+// Keep the current choice, even if the last scan missed it.
+function listNetworks(empty) {
+  const list = $('nearby'), choice = list.value === OTHER ? OTHER : $('ssid').value;
+  const missed = choice && choice !== OTHER && !networks.includes(choice);
+  const names = missed ? [choice, ...networks] : networks;
+  list.replaceChildren(new Option(empty ? 'No networks found' : 'Choose a network', ''),
+    ...names.map(name => new Option(name, name)), new Option('Other network...', OTHER));
+  list.value = choice;
+}
+
+// USB and this page share the scan. The hotspot can drop out for a moment while it runs.
+async function findNetworks(again) {
+  const button = $('scan'), end = Date.now() + 15000;
+  listNetworks();
+  button.disabled = true;
+  button.textContent = 'Looking...';
+  let scan;
+  while (Date.now() < end && !sessionEnded()) {
+    try {
+      scan = await request('networks', again ? {} : undefined);
+      again = false;
+      if (scan.stage !== 'queued' && scan.stage !== 'scanning') break;
+    } catch {}
+    await new Promise(done => setTimeout(done, 700));
+  }
+  if (scan?.ssids) {
+    networks = scan.ssids;
+    listNetworks(!networks.length);
+  }
+  button.textContent = scan?.ssids ? 'Refresh' : 'Try again';
+  button.disabled = false;
+}
+$('scan').onclick = () => findNetworks(true);
+
+function validateNetwork() {
+  const {mode, rotation, quietStart} = saved.schedule;
+  const manual = mode === 'manual' || $('switchManual').checked;
+  const optional = !quietStart && (manual ? $('panel').value === 'image'
+    : mode === 'rotation' && rotation.some(target => target === 'builtin' || target.startsWith('image')));
+  const other = $('nearby').value === OTHER;
+  const offline = optional && !other && !$('ssid').value && !saved.ssid;
+  const keep = saved.ssid && !saved.open && $('ssid').value === saved.ssid;
+  const open = $('open').checked;
+  // A new password or an open network also ends local management.
+  const changing = Boolean(saved.ssid) && ($('ssid').value !== saved.ssid || open !== Boolean(saved.open) || Boolean($('password').value));
+  $('networkHint').textContent = optional
+    ? 'Images work without Wi-Fi. Weather and Calendar need it.'
+    : 'Networks that open a sign-in page do not work.';
+  $('networkName').textContent = $('ssid').value || (optional ? 'Not needed' : 'Not set');
+  $('otherNetwork').hidden = !other;
+  $('ssid').required = $('nearby').required = !optional || other || Boolean(saved.ssid);
+  $('open').disabled = offline;
+  $('networkChange').hidden = !changing;
+  $('wifiSecret').hidden = offline || open;
+  $('password').disabled = offline || open;
+  $('password').required = !offline && !keep && !open;
+  $('password').placeholder = keep ? 'Leave blank to keep current' : 'Enter Wi-Fi password';
+  const bytes = input => new TextEncoder().encode(input.value).length;
+  const length = bytes($('password'));
+  $('ssid').setCustomValidity(bytes($('ssid')) > 32 ? 'Use at most 32 bytes.' : '');
+  $('password').setCustomValidity(length && (length < 8 || length > 63) ? 'Use 8 to 63 bytes.' : '');
+}
+
+function validate() {
+  if (!saved.lanActive) validateNetwork();
+  panelFields();
+  $('name').setCustomValidity($('name').value.trim() ? '' : 'Enter a display name.');
+  $('placeName').textContent = $('name').value.trim() || 'No name';
+  $('placeZone').textContent = $('timezone').value;
+  const zone = $('timezone');
+  zone.setCustomValidity(zone.disabled || zone.value === saved.timezone ? '' : timeZoneError(zone.value));
+}
+
+let activePanel, initialContent;
+
+function panelContent() {
+  // Shared display and network settings travel with the user between panels.
+  const {panel, dark, rotate180, schedule, ...content} = preferences();
+  if (panel === 'weather' && checkLocationCode().invalid) content.locationCode = $('locationCode').value;
+  return JSON.stringify(content);
+}
+
+function chooseZone(id) {
+  $('calendarZone').value = id;
+  if ($('calendarZone').value !== id) {
+    addZones('Saved', [id]);
+    $('calendarZone').value = id;
+  }
+}
+
+function openPanel(panel) {
+  $('panel').value = activePanel = panel;
+  loadImageSource();
+  chooseZone(saved.calendarZone);
+  for (const key of ['name','latitude','longitude','timezone','interval','screenInterval']) {
+    $(key).value = saved[key];
+  }
+  $('mondayStart').checked = saved.mondayStart;
+  $('eventList').replaceChildren();
+  if (panel === 'calendar') saved.calendarEvents.forEach(addEvent);
+  eventControls();
+  for (const key of ['dateStyle','fahrenheit','clock12']) $(key).selectedIndex = Number(saved[key]);
+  $('locationCode').value = '';
+  placeHint();
+  validate();
+  if (!saved.lanActive && !$('ssid').value && $('ssid').required) $('networkFold').open = true;
+  showChoices();
+  initialContent = panelContent();
+  preview();
+}
+
+function switchPanel(next) {
+  $('panel').value = activePanel;
+  if (next === activePanel) return;
+  if (!photo && panelContent() === initialContent) return openPanel(next);
+  const dialog = $('panelChange');
+  const names = {weather:'Weather', calendar:'Calendar', image:'Image'};
+  $('switchHint').textContent = 'Save ' + names[activePanel] + ' or discard edits to switch to ' + names[next] + '.';
+  $('cancelSwitch').onclick = () => dialog.close();
+  $('discardSwitch').onclick = () => {
+    dialog.close();
+    if (!$('controls').disabled) openPanel(next);
+  };
+  $('saveSwitch').onclick = () => {
+    dialog.close();
+    $('save').click();
+  };
+  dialog.showModal();
+}
+
+form.oninput = event => {
+  if ($('controls').disabled) return;
+  $('error').textContent = '';
+  $('saved').textContent = '';
+  let field = event.target;
+  if (field.id === 'photoFile') return;
+  if (field.id === 'nearby') {
+    field = $('ssid');
+    field.value = event.target.value === OTHER ? '' : event.target.value;
+  }
+  dirty = true;
+  if (field.id === 'panel') return switchPanel(field.value);
+  if (field.id === 'locationCode') {
+    const place = checkLocationCode();
+    if (!place.error) usePlace(place);
+    return;
+  }
+  if (['name','timezone','latitude','longitude'].includes(field.id)) {
+    $('locationCode').value = '';
+    checkLocationCode();
+    placeHint();
+  }
+  if (field.id === 'ssid' && field.value !== lastSSID) {
+    const same = field.value === saved.ssid;
+    $('password').value = '';
+    $('open').checked = same && saved.open;
+    lastSSID = field.value;
+  }
+  if (field.id === 'open') $('password').value = '';
+  validate();
+  showChoices();
+  if (field.closest('#content')) preview();
+};
+
+async function finish(path, body, title, hint) {
+  if (sessionEnded()) return;
+  $('controls').disabled = $('close').disabled = true;
+  $('error').textContent = '';
+  $('saved').textContent = '';
+  clearTimeout(timer);
+  ++previewSequence;
+  try {
+    await request(path, body, path === 'image' ? photo.bytes : undefined);
+    if ((path === 'save' || path === 'image') && saved.lanActive) {
+      try {
+        displaySettings(await request('config'));
+        $('saved').textContent = 'Saved';
+      } catch {
+        endPage('Settings saved', 'Reload to check the current settings.', true);
+      }
+      return;
+    }
+    endPage(title, hint);
+  } catch (error) {
+    if (!$('done').hidden) return;
+    if (error.uncertain) {
+      // Retry only after reading back the revision the draft was based on.
+      try {
+        const current = await request('config');
+        if (current.revision !== saved.revision) {
+          endPage('Settings changed', 'Reload setup to check the latest settings.');
+          return;
+        }
+      } catch {
+        if ($('done').hidden) endPage('Save not confirmed', 'Check the current settings before trying again.');
+        return;
+      }
+      error.message = 'Settings unchanged. Check your connection and try again.';
+    }
+    if (sessionEnded()) return;
+    $('controls').disabled = false;
+    $('close').disabled = saved.lanActive;
+    $('error').textContent = error.message;
+  }
+}
+form.onsubmit = event => {
+  event.preventDefault();
+  if ($('controls').disabled) return;
+  if ($('panel').value === 'weather' && checkLocationCode().invalid) {
+    $('placeDetails').open = true;
+    $('error').textContent = 'Correct or clear the location code.';
+    $('locationCode').focus();
+    return;
+  }
+  validate();
+  const invalid = form.querySelector('input:invalid,select:invalid');
+  if (invalid) {
+    for (let fold = invalid.closest('details'); fold; fold = fold.parentElement.closest('details')) fold.open = true;
+    invalid.reportValidity();
+    return;
+  }
+  const body = preferences();
+  if (photo) {
+    if (!photo.bytes || body.panel !== 'image') return;
+    const state = saved.images[body.imageSlot - 1];
+    if (state !== 'empty' && (saved.lanActive || state !== 'ready' ||
+        !confirm('Replace Image ' + body.imageSlot + '? The saved photo will be lost.'))) return;
+  }
+  const path = photo ? 'image' : 'save';
+  if (saved.lanActive) {
+    finish(path, body);
+    return;
+  }
+  const open = $('open').checked;
+  body.apPassword = $('apPassword').value;
+  if ($('ssid').value) {
+    Object.assign(body, {ssid:$('ssid').value, open, password:open ? '' : $('password').value});
+  }
+  const switching = body.ssid && (body.ssid !== saved.ssid || body.password || Boolean(body.open) !== Boolean(saved.open));
+  if (switching && !confirm('Save Wi-Fi settings and close setup?')) return;
+  finish(path, body, photo ? 'Photo saved' : 'Settings saved', switching
+    ? body.panel === 'image' ? 'To change Wi-Fi again, use USB or hold BOOT for 3 seconds.'
+      : 'If InkPanel shows "Check Wi-Fi settings" after a minute, hold BOOT for 3 seconds to reopen setup.'
+    : 'Reconnect to your usual Wi-Fi.');
+};
+$('close').onclick = () => {
+  if ($('close').disabled || (dirty && !confirm('Discard unsaved changes?'))) return;
+  finish('close', {}, 'Setup closed', 'Hold BOOT for 3 seconds to reopen setup.');
+};
+
+function displaySettings(config) {
+  if (!Number.isInteger(config.revision) || config.revision <= 0) throw new Error('Reload to read settings.');
+  saved = config;
+  dirty = false;
+  $('switchManual').checked = false;
+  const lan = saved.lanActive;
+  $('status').textContent = lan ? '' : 'Setup hotspot.';
+  $('setup').hidden = false;
+  $('close').hidden = $('close').disabled = lan;
+  $('network').hidden = $('hotspot').hidden = $('idle').hidden = lan;
+  $('saved').hidden = !lan;
+  $('saveSwitch').textContent = $('save').textContent = lan ? 'Save & apply' : 'Save & exit';
+  for (const key of ['ssid','password','open','apPassword']) $(key).disabled = lan;
+  if (!lan) {
+    $('ssid').value = lastSSID = saved.ssid;
+    $('open').checked = saved.open;
+  }
+  for (const key of ['dark','rotate180']) $(key).selectedIndex = Number(saved[key]);
+  $('version').textContent = saved.version;
+  $('networkFold').open = false; // openPanel() opens it for a panel that needs a network.
+  $('controls').disabled = false;
+  openPanel(saved.panel);
+}
+
+async function load() {
+  try {
+    displaySettings(await request('config'));
+    readAddress();
+    if (!saved.lanActive) findNetworks();
+  } catch (error) {
+    endPage('Setup unavailable', error.message, true);
+  }
+}
+load();
+</script>
+</body>
+</html>

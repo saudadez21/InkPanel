@@ -1,0 +1,44 @@
+---
+import newsreader from "../../../shared/fonts/newsreader.woff2?url";
+import SiteHeader from "../components/SiteHeader.astro";
+import { link, site } from "../site";
+import "../styles/base.css";
+
+interface Props {
+  /** Shown in the browser tab, before the site name. Leave it out on Home. */
+  title?: string;
+  description?: string;
+  /** The link that jumps past the menu. */
+  skip?: { href: string; label: string };
+  /** The page has light and dark colors from tools.css, so the header offers to switch. */
+  themes?: boolean;
+  /** Other sites that the page may get data from. */
+  connect?: string[];
+}
+
+const { title, description = site.description, skip = { href: "#content", label: "Skip to content" }, themes, connect = [] } = Astro.props;
+const address = new URL(Astro.url.pathname.replace(/index\.html$/, ""), Astro.site);
+// Only files from this site may run or load. The development server needs more.
+const policy = `default-src 'self'; connect-src ${["'self'", ...connect].join(" ")}; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy} />}
+    {themes && <script is:inline src={link("theme.js")}></script>}
+    <title>{title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={address} />
+    <link rel="icon" href={link("mark.svg")} type="image/svg+xml" />
+    <link rel="preload" href={newsreader} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href={skip.href}>{skip.label}</a>
+    <SiteHeader themes={themes} />
+    <slot />
+  </body>
+</html>

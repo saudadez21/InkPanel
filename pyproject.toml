@@ -1,0 +1,51 @@
+[project]
+name = "inkpanel"
+version = "0.2.0"
+license = "MIT"
+license-files = ["LICENSE"]
+description = "Configure InkPanel and display images over USB"
+requires-python = ">=3.11"
+dependencies = [
+    "pillow>=10.1",
+    "pyserial>=3.5",
+    "tzdata",
+]
+
+[project.scripts]
+inkpanel = "inkpanel.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "brotli==1.2.1",
+    "clang-format>=19",
+    "fonttools==4.69.1",
+    "pillow==12.2.0",
+    "pre-commit>=4.4",
+    "pre-commit-hooks>=5",
+    "pytest>=8",
+    "resvg-py==0.3.2",
+    "ruff>=0.12",
+    "tzdata==2026.6",
+]
+
+[tool.uv.dependency-groups]
+dev = { requires-python = ">=3.13" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.format]
+line-ending = "lf"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--strict-markers"

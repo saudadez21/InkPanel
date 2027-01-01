@@ -1,0 +1,38 @@
+{
+  "revision": 42,
+  "panel": "weather",
+  "images": ["empty", "empty", "empty", "empty"],
+  "settings": {
+    "schedule": {
+      "mode": "manual",
+      "zone": "America/New_York",
+      "entries": [],
+      "rotation": [],
+      "interval": 30,
+      "quietStart": "",
+      "quietEnd": ""
+    },
+    "ssid": "Example",
+    "open": false,
+    "deviceName": "desk",
+    "lanSetup": false,
+    "imageSource": "builtin",
+    "imageSlot": 1,
+    "dark": false,
+    "rotate180": false,
+    "interval": 30,
+    "screenInterval": 0,
+    "dateStyle": 2,
+    "fahrenheit": false,
+    "clock12": true,
+    "name": "Inkvale",
+    "latitude": 51.234567,
+    "longitude": 12.345678,
+    "timezone": "Europe/Berlin",
+    "calendarZone": "America/New_York",
+    "mondayStart": false,
+    "calendarEvents": [
+      {"date": "2028-02-29", "title": "Launch: \"A\"", "yearly": true}
+    ]
+  }
+}
