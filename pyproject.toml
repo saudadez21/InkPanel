@@ -1,6 +1,6 @@
 [project]
 name = "inkpanel"
-version = "0.2.0"
+version = "0.2.1"
 license = "MIT"
 license-files = ["LICENSE"]
 description = "Configure InkPanel and display images over USB"
