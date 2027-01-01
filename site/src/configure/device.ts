@@ -106,7 +106,7 @@ export function startDevice(lockNavigation: (active: boolean) => void, defaults?
       editor.lock(false);
       const patch = keep ? editor.mergePatch(value) : undefined;
       if (keep && !patch) {
-        return release("Check your draft and reconnect.");
+        return release("Check the draft and reconnect.");
       }
       editor.load(value, { edits: patch });
       statusTab.disabled = false;
@@ -242,8 +242,8 @@ export function startDevice(lockNavigation: (active: boolean) => void, defaults?
     if (!attempt) return;
     disconnecting = attempt;
     attempt = null;
-    if (saving) message = "Save not confirmed. Reconnect to check your settings.";
-    if (resetting) message = "Reset not confirmed. Reconnect to check your settings.";
+    if (saving) message = "Save not confirmed. Reconnect to check the saved settings.";
+    if (resetting) message = "Reset not confirmed. Reconnect to check the saved settings.";
     saving = resetting = false;
     reset.disabled = factory.disabled = false;
     stopTracking();
@@ -473,7 +473,7 @@ export function startDevice(lockNavigation: (active: boolean) => void, defaults?
       const active = await readConfig(current);
       if (session !== current || !active) return;
       if (saving && !saved && active.revision === draft?.revision) {
-        editor.message("Settings unchanged. Check your draft and try again.", true);
+        editor.message("Settings unchanged. Check the draft and try again.", true);
         return;
       }
       const summary = describeChanges(editor.snapshot, active);
@@ -482,7 +482,7 @@ export function startDevice(lockNavigation: (active: boolean) => void, defaults?
       const unchanged = reload && active.revision === editor.snapshot.revision;
       editor.load(active, { keepPixels: unchanged || confirmed, upload: confirmed ? draft as Draft : null });
       if (saved && saved.revision !== active.revision) {
-        editor.message("Another change followed your save. " + summary, true);
+        editor.message("Settings changed again after saving. " + summary, true);
         return;
       }
       if (reload) {
@@ -673,7 +673,7 @@ export function startDevice(lockNavigation: (active: boolean) => void, defaults?
     const current = session;
     const id = latest?.reset_id;
     if (!current?.resetSettings || !id || resetting || reading) return;
-    if (!confirm("Reset Wi-Fi, the hotspot password and all preferences? You'll need to upload your photos again.")) return;
+    if (!confirm("Reset Wi-Fi, the hotspot password and all preferences? Upload photos again after the reset.")) return;
     setMonitor(false);
     resetting = true;
     lockReset(true);

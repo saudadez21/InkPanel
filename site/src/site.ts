@@ -2,7 +2,7 @@
 export const site = {
   name: "InkPanel",
   tagline: "A desktop e-paper display",
-  description: "A desktop e-paper display built around the ESP32-C6.",
+  description: "A desktop e-paper display.",
   repository: "https://github.com/saudadez21/InkPanel",
 };
 

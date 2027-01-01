@@ -115,7 +115,7 @@ export function mountPreview() {
       if (id !== sequence || signal.aborted) return;
       clearPreview();
       if (patch.imageSource === "builtin") builtin = null;
-      note.textContent = error instanceof RangeError ? error.message : "Preview unavailable. Check your settings or reload.";
+      note.textContent = error instanceof RangeError ? error.message : "Preview unavailable. Check the settings or reload.";
     }
   }
 

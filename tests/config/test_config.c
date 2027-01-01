@@ -717,7 +717,7 @@ int main(void)
     check_fields();
     check_bad_records();
     assert(!cfg.ssid[0] && strlen(cfg.ap_password) == 12 && !strcmp(cfg.location.name, "New York"));
-    assert(!cfg.prefs.fahrenheit && !cfg.rotate_180 && cfg.prefs.date_style == DATE_DAY_MONTH && cfg.interval == 30 &&
+    assert(!cfg.prefs.fahrenheit && !cfg.rotate_180 && cfg.prefs.date_style == DATE_DAY_MONTH && cfg.interval == 60 &&
            cfg.screen_interval == 0);
     assert(!cfg.lan_setup);
     check_calendar_defaults(&cfg);

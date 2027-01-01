@@ -14,7 +14,7 @@ test("the editor gets a fresh copy of the public firmware defaults", async t => 
     settings: {
       ssid: "", open: false, lanSetup: false, deviceName: "inkpanel",
       name: "New York", latitude: 40.7128, longitude: -74.006, timezone: "America/New_York",
-      interval: 30, screenInterval: 0, dark: false, rotate180: false,
+      interval: 60, screenInterval: 0, dark: false, rotate180: false,
       dateStyle: 0, clock12: false, fahrenheit: false, imageSource: "builtin", imageSlot: 1,
       calendarZone: "America/New_York", calendarEvents: [], mondayStart: false,
       schedule: manual,

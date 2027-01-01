@@ -109,8 +109,8 @@ const MAX_LINE = 3072;
 const CHUNK_SIZE = 400;
 const panels = ["weather", "calendar", "image"];
 export const IMAGE_SLOTS = 4;
-const disconnected = "USB disconnected. Reconnect your InkPanel and try again.";
-const incompatible = "Check the selected port. If this is your InkPanel, reload this page or update the firmware. This page requires InkPanel USB protocol 1.";
+const disconnected = "USB disconnected. Reconnect InkPanel and try again.";
+const incompatible = "Check the selected port. If InkPanel is connected to this port, reload this page or update the firmware. This page requires InkPanel USB protocol 1.";
 const writes = new Set(["config.set", "image.save", "image.delete", "config.recover", "system.reset"]);
 const events = new Set([
   "station", "setup_ap", "weather_fetching", "weather_ready", "weather_failed",
@@ -124,7 +124,7 @@ const failures: Record<string, string> = {
   stale_revision: "Settings changed elsewhere. Choose Revert to reload them.",
   stale_job: "The network check expired. Run it again.",
   busy: "InkPanel is busy. Finish any Wi-Fi setup session and try again.",
-  invalid_config: "Check your network, location and display settings.",
+  invalid_config: "Check the network, location and display settings.",
   unavailable: "InkPanel is busy or settings are unavailable. Check Status and try again.",
   stale_frame: "Image transfer expired. Try again.",
   push_active: "A temporary USB picture is on the screen. Tap BOOT to end it, then try again.",

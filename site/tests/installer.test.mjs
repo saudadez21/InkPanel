@@ -64,7 +64,7 @@ test("update reviews installed and target versions, then releases USB before off
   assert.deepEqual(writes.map(([offset]) => offset), [0x10000]);
   assert.deepEqual(lock.mock.calls.at(-1).arguments, [false]);
   assert.equal(field("configure").hidden, false);
-  assert.match(field("text").textContent, /USB port.*Configure.*review your settings/);
+  assert.match(field("text").textContent, /USB port.*Configure.*review the saved settings/);
   assert.doesNotMatch(field("text").textContent, /mountain/);
 });
 

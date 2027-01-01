@@ -14,8 +14,8 @@ import "../place/location.css";
 
     <section class="panel" aria-labelledby="title">
       <h1 id="title" tabindex="-1">Location<span class="for-copy"> code</span></h1>
-      <p class="lead for-copy">Setting up InkPanel from a phone? Find your city here and copy the code before you join its hotspot.</p>
-      <p class="lead for-device">Find your city and send it to InkPanel.</p>
+      <p class="lead for-copy">Find a city and copy the code before joining the InkPanel hotspot.</p>
+      <p class="lead for-device">Find a city and send it to InkPanel.</p>
 
       <form class="search" id="search" role="search" autocomplete="off">
         <input id="query" type="search" placeholder="City or postal code" aria-label="City or postal code" maxlength="120" required enterkeyhint="search" />
@@ -28,13 +28,13 @@ import "../place/location.css";
       <small class="feedback" id="feedback" role="status"></small>
       <div class="matches" id="matches" hidden><ul id="places" aria-label="Search results"></ul></div>
 
-      <label class="code for-copy">Code<textarea id="code" readonly rows="2" spellcheck="false" placeholder="Your code will appear here"></textarea></label>
+      <label class="code for-copy">Code<textarea id="code" readonly rows="2" spellcheck="false" placeholder="The code will appear here"></textarea></label>
       <small class="problem" id="validation" role="status"></small>
       <button class="main" id="send" hidden disabled>Send to InkPanel</button>
       <button class="main" id="copy" disabled>Copy code</button>
       <small id="send-status" role="status"></small>
       <small class="problem" id="copy-status" role="status"></small>
-      <small class="note for-copy">The code includes your coordinates.</small>
+      <small class="note for-copy">The code includes the selected coordinates.</small>
       <noscript><p>Turn on JavaScript to make a code.</p></noscript>
 
       <div class="folds">
@@ -56,7 +56,7 @@ import "../place/location.css";
         <details class="for-copy">
           <summary>How to use the code</summary>
           <ol>
-            <li>Copy the code. Then join the InkPanel hotspot and open <b>http://192.168.4.1</b>, or open InkPanel's address on your network.</li>
+            <li>Copy the code. Then join the InkPanel hotspot and open <b>http://192.168.4.1</b>, or open InkPanel's local network address.</li>
             <li>Choose <b>Weather</b>, open <b>Location code, name and coordinates</b> and paste the code.</li>
             <li>Check the city on the screen and save.</li>
           </ol>

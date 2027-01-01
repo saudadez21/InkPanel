@@ -63,7 +63,7 @@ const bands = Uint8Array.from({ length: FRAME_SIZE }, (_, i) => [0xff, 0xaa, 0x5
 
 const start = {
   panel: "weather", ssid: "Home", open: false, name: "New York", latitude: 40.7128, longitude: -74.006,
-  timezone: "America/New_York", interval: 30, screenInterval: 0, dateStyle: 0, fahrenheit: true, clock12: false,
+  timezone: "America/New_York", interval: 60, screenInterval: 0, dateStyle: 0, fahrenheit: true, clock12: false,
   dark: false, rotate180: false, calendarZone: "America/New_York", mondayStart: false, calendarEvents: [],
   imageSource: "builtin", imageSlot: 1,
   schedule: { mode: "manual", zone: "America/New_York", entries: [], rotation: [], interval: 30, quietStart: "", quietEnd: "" },

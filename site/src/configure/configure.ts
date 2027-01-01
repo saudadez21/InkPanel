@@ -13,6 +13,6 @@ try {
     if (!event.persisted) preview.dispose();
   });
 } catch (error) {
-  el("loading").textContent = "The page did not load completely. Check your connection and reload it.";
+  el("loading").textContent = "The page did not load completely. Check the connection and reload.";
   console.error(error);
 }

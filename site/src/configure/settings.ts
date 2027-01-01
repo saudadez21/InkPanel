@@ -265,7 +265,7 @@ export function panelSettings(onEdit?: ((networkChanged: boolean) => void) | nul
     if (lan.disabled && stored.lanSetup && !replacing) lan.checked = true;
     lan.disabled = replacing || !ssid.value || open.checked;
     if (lan.disabled) lan.checked = false;
-    field("lan-note").textContent = replacing ? "Save your Wi-Fi changes before enabling local management again." :
+    field("lan-note").textContent = replacing ? "Save Wi-Fi changes before enabling local management again." :
       lan.disabled ? "Choose a password-protected Wi-Fi network first." :
       "Anyone on this network can change display settings, preview saved pictures and add photos to empty slots.";
     field("lan-tools").hidden = !stored.lanSetup || !lan.checked || networkChanged() || deviceName.value !== stored.deviceName;
@@ -429,7 +429,7 @@ export function panelSettings(onEdit?: ((networkChanged: boolean) => void) | nul
       const input = field(key);
       if (input.validity.valid || input.disabled) continue;
       if (weatherKeys.includes(key) && panel.value !== "weather") {
-        message("Check your edits in Weather.", true);
+        message("Check the changes in Weather.", true);
         return false;
       }
       const details = input.closest("details");
@@ -485,7 +485,7 @@ export function panelSettings(onEdit?: ((networkChanged: boolean) => void) | nul
     }
     if (!validEvents(values.calendarEvents)) {
       if (panel.value === "calendar") events.validate();
-      else message("Check your edits in Calendar.", true);
+      else message("Check the changes in Calendar.", true);
       return;
     }
     // Offline edits can select the default slot or panel even when the device differs.
@@ -552,7 +552,7 @@ export function panelSettings(onEdit?: ((networkChanged: boolean) => void) | nul
       if (samePreference(merged, current)) delete patch.schedule;
       else patch.schedule = merged;
     }
-    if (conflicts.length && !confirm("Replace the device's " + conflicts.join(" and ") + " with your draft when you save?")) return;
+    if (conflicts.length && !confirm("Replace the device's " + conflicts.join(" and ") + " with the draft when saving?")) return;
     return patch;
   }
 
@@ -659,8 +659,8 @@ export function panelSettings(onEdit?: ((networkChanged: boolean) => void) | nul
       lock(false);
     },
     discard() {
-      return !dirty() || confirm(connected() ? "Discard your edits and reload settings from InkPanel?" :
-        "Discard your edits and restore the default settings?");
+      return !dirty() || confirm(connected() ? "Discard edits and reload settings from InkPanel?" :
+        "Discard edits and restore the default settings?");
     },
   };
 }

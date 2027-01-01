@@ -1,6 +1,6 @@
 # InkPanel
 
-A 4.2-inch e-paper display for your desk.
+A desktop e-paper display.
 
 [Explore InkPanel](https://saudadez21.github.io/InkPanel/) or [try the configurator](https://saudadez21.github.io/InkPanel/configurator.html) without a device.
 

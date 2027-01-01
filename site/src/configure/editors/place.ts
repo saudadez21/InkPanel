@@ -52,7 +52,7 @@ export function weatherPlace(field: Find, changed: () => void, note: () => strin
       status(!name.value ? "Enter a display name in ASCII." : "Choose a time zone for this location.");
       (!name.value ? name : zone).focus();
     } else {
-      status((name.value === "My location" ? "Using your browser time zone, " : "") + zone.value + ". " + note());
+      status((name.value === "My location" ? "Using the browser's time zone, " : "") + zone.value + ". " + note());
     }
   }
 

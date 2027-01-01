@@ -15,7 +15,7 @@ async function start() {
     const { startInstaller } = await import("./installer.ts");
     await startInstaller(keepPage);
   } catch {
-    $("text").textContent = "The page did not load completely. Check your connection and reload it.";
+    $("text").textContent = "The page did not load completely. Check the connection and reload.";
   }
 }
 start();

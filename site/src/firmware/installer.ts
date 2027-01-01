@@ -72,7 +72,7 @@ export async function startInstaller(keepPage: (active: boolean) => void) {
       const error = cause as Error;
       result("Firmware unavailable", error instanceof SyntaxError ? "The list of firmware files is unreadable." :
         error instanceof TypeError || error.name === "TimeoutError" ?
-          "Check your internet connection and try again." : error.message);
+          "Check the internet connection and try again." : error.message);
       return;
     }
     const { version } = firmware.manifest;
@@ -184,7 +184,7 @@ export async function startInstaller(keepPage: (active: boolean) => void) {
       return;
     }
     const next = mode === "install" ? "To set up InkPanel, choose the USB port again in Configure." :
-      "Choose the USB port again in Configure to review your settings.";
+      "Choose the USB port again in Configure to review the saved settings.";
     result("Installed", (blank ? "Without saved settings, InkPanel shows a mountain landscape. " : "InkPanel is restarting. ") + next, true);
   }
 

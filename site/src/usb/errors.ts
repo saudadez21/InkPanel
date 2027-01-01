@@ -8,7 +8,7 @@ export function usbError(cause: unknown, selected = true, unplugged = false): st
     return "No port selected.";
   }
   if (error.name === "SecurityError" || error.name === "NotAllowedError") {
-    return "Allow serial port access in your browser and select the Espressif port.";
+    return "Allow serial port access, then select the Espressif port.";
   }
   if (error.name === "NetworkError" || error.name === "InvalidStateError") {
     return "USB may be busy. Close other apps or tabs using the board and reconnect.";

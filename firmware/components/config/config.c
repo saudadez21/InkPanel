@@ -29,7 +29,7 @@ void config_defaults(panel_config_t *out)
         .schedule =
             {.mode = SCHEDULE_MANUAL, .zone = "America/New_York", .interval = 30, .quiet_start = -1, .quiet_end = -1},
         .location = WEATHER_NEW_YORK,
-        .interval = 30,
+        .interval = 60,
         .device_name = DEFAULT_HOST,
     };
 }

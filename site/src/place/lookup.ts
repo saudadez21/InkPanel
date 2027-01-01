@@ -23,7 +23,7 @@ async function ask(path: string, params: Record<string, string>, signal?: AbortS
     data = await response.json();
   } catch (error) {
     if (signal?.aborted || (error as Error).name === "AbortError") throw error;
-    throw new Error("City search failed. Check your connection or enter coordinates manually.", { cause: error });
+    throw new Error("City search failed. Check the connection or enter coordinates manually.", { cause: error });
   }
 
   // Open-Meteo omits results when there are no matches.
@@ -195,11 +195,11 @@ export function placeLookup(el: Find, status: (text: string, error?: boolean) =>
       fail("Location unavailable. Search for a city or enter coordinates manually.");
       return;
     }
-    const signal = start(locate, "Waiting for your location...");
+    const signal = start(locate, "Getting the current location...");
     function failed(error: { code?: number }) {
       if (signal.aborted) return;
       const reason = error.code === 1 ? "Location permission denied." :
-        error.code === 3 ? "Location request timed out." : "Could not get your location.";
+        error.code === 3 ? "Location request timed out." : "Could not determine the current location.";
       fail(reason + " Search for a city or enter coordinates manually.");
     }
     try {
