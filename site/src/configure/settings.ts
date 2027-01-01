@@ -355,17 +355,17 @@ export function panelSettings(onEdit?: ((networkChanged: boolean) => void) | nul
     else message("Draft updated from file.");
   }
 
-  function load(value: Config, { edits, keepPixels, upload }: { edits?: Patch; keepPixels?: boolean; upload?: Draft | null } = {}) {
+  function load(value: Config, { edits, keepPanel, keepPixels, upload }: {
+    edits?: Patch; keepPanel?: boolean; keepPixels?: boolean; upload?: Draft | null;
+  } = {}) {
     cancelFiles();
     imported.clear();
     if (!edits) {
       editor.clear();
       autoSlot = false;
     }
-    const tab = active, keepTab = Boolean(edits);
     // A picture chosen before connecting keeps its place on the page and its slot.
     const draftImage = Boolean(edits && image);
-    edits ??= {};
     config = value;
     if (!connected()) defaultName = value.settings.deviceName;
     stale = checking = false;
@@ -377,6 +377,8 @@ export function panelSettings(onEdit?: ((networkChanged: boolean) => void) | nul
       if (state !== "ready") savedPixels.delete(i + 1);
     });
     const s = { ...value.settings, panel: value.panel, ...edits } as Settings & Preferences;
+    const keepTab = keepPanel || (edits && s.schedule.mode !== "manual");
+    edits ??= {};
     location.load(s, placeKeys.every(key => Object.hasOwn(edits, key)));
     // A city picked before connecting moves the zones of this device by the same rule.
     const old = value.settings, next = old.timezone !== s.timezone && zoneName(s.timezone);
@@ -386,8 +388,7 @@ export function panelSettings(onEdit?: ((networkChanged: boolean) => void) | nul
       if (autoSlot && value.images[imageSlot - 1] !== "empty" && free >= 0) imageSlot = free + 1;
       Object.assign(s, { imageSource: "custom", imageSlot });
     }
-    // An automatic schedule chooses the panel, so stay on the one being edited.
-    fillPreferences(s, draftImage ? "image" : keepTab && s.schedule.mode !== "manual" ? tab : s.panel);
+    fillPreferences(s, draftImage ? "image" : keepTab ? active : s.panel);
     clearNetworks();
     ssid.value = s.ssid;
     open.checked = s.open;

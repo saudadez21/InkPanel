@@ -274,6 +274,35 @@ test("the saved picture of a slot appears when the slot is chosen", async () => 
   await page.close();
 });
 
+test("deleting a saved picture stays on Image without changing the device panel", async () => {
+  const { page, problems } = await open("configurator.html", {}, pretendPort);
+  const landscape = await page.waitForFunction(picture);
+  await page.click("#device-connect:enabled");
+  await page.waitForSelector("#device-connection.linked");
+  const panel = () => page.getAttribute('#panels [aria-pressed="true"]', "data-panel");
+  assert.equal(await panel(), "weather");
+  await page.click('[data-panel="image"]');
+  await page.waitForFunction(same, landscape);
+  const slots = page.locator("#cfg-imageSlots button");
+  await slots.first().click();
+  await page.waitForFunction(picture, landscape);
+  page.once("dialog", dialog => dialog.accept());
+  await page.click("#cfg-imageDelete");
+  await page.getByText("Saved image deleted.").waitFor();
+  assert.equal(await panel(), "image");
+  assert.match(await slots.first().textContent(), /Empty/);
+  assert.equal(await page.getAttribute("#cfg-imageBuiltin", "aria-pressed"), "true");
+  await page.waitForFunction(same, landscape);
+  assert.equal(await page.evaluate(() => window.saved), undefined);
+
+  page.once("dialog", dialog => dialog.accept());
+  await page.click("#cfg-reload");
+  await page.getByText("Device settings loaded.").waitFor();
+  assert.equal(await panel(), "weather");
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 const drawing = fileURLToPath(new URL("../src/assets/home/screens/calendar.png", import.meta.url));
 const keepEdits = async page => {
   await page.click("#device-connect:enabled");

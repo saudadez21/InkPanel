@@ -53,6 +53,12 @@ function plugIn({ hello, config, status, management, pictures }) {
       window.uploaded = { slot, patch, data: upload.data };
       return { saved: true, revision: config.revision };
     },
+    "image.delete": ({ slot }) => {
+      config.images[slot - 1] = "empty";
+      pictures[slot - 1] = null;
+      if (slot === config.settings.imageSlot) config.settings.imageSource = "builtin";
+      return { saved: true, revision: ++config.revision };
+    },
     "management.status": () => management,
     "display.refresh": () => { window.refreshed = (window.refreshed ?? 0) + 1; return {}; },
     "image.read": ({ slot }) => ({ frame: slot, bytes: 30000, crc32: pictures[slot - 1].crc32 }),

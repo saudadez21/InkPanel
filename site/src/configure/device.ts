@@ -480,7 +480,11 @@ export function startDevice(lockNavigation: (active: boolean) => void, defaults?
       networkMessage();
       const confirmed = saved?.revision === active.revision;
       const unchanged = reload && active.revision === editor.snapshot.revision;
-      editor.load(active, { keepPixels: unchanged || confirmed, upload: confirmed ? draft as Draft : null });
+      editor.load(active, {
+        keepPanel: deleting && confirmed,
+        keepPixels: unchanged || confirmed,
+        upload: confirmed && draft?.image ? draft as Draft : null,
+      });
       if (saved && saved.revision !== active.revision) {
         editor.message("Settings changed again after saving. " + summary, true);
         return;
